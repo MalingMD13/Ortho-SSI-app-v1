@@ -4,396 +4,531 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>SSI Report</title>
-<meta name="description" content="Surgical site infection reporting for surgical residents">
-<meta name="theme-color" content="#0F2A3D">
+<meta name="description" content="Surgical site infection reporting for orthopedic residents">
+<meta name="theme-color" content="#F4F7F8">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#10212B;--muted:#4F6470;--line:#B9C7CE;--soft:#DCE4E8;--bg:#F4F7F8;--teal:#0B6E69;--teal-d:#084F4B;--teal-l:#E3F2F1;--navy:#0F2A3D;--warn:#B4410F}
+:root{--ink:#10212B;--muted:#4F6470;--line:#B9C7CE;--soft:#DCE4E8;--hair:#E6ECEF;--bg:#F4F7F8;--teal:#0B6E69;--teal-d:#084F4B;--teal-l:#E3F2F1;--teal-xl:#F1F9F8;--mint:#2BB3A8;--navy:#0F2A3D;--warn:#B4410F;--warn-l:#FDF0E6}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'Plus Jakarta Sans',system-ui,sans-serif;-webkit-text-size-adjust:100%}
-.app{max-width:520px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
-header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--soft);padding:14px 16px 12px}
-.top{display:flex;align-items:center;gap:10px}
-.logo{width:36px;height:36px;border-radius:10px;background:var(--teal);display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.ttl{display:flex;flex-direction:column;flex-grow:1}
-.ttl b{font-size:17px}.ttl span{font-size:12px;color:var(--muted)}
-.saved{font-size:12px;color:var(--muted)}
-.bar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:12px}
-.bar div{height:4px;border-radius:2px;background:#D5DEE2}.bar div.on{background:var(--teal)}
-main{flex-grow:1;padding:20px 16px 120px}
-section.step{display:none;flex-direction:column;gap:18px}section.step.on{display:flex}
-h2{margin:0;font-size:20px;letter-spacing:-.01em}
+button,input,select,textarea{font:inherit}
+.screen{display:none;max-width:520px;margin:0 auto;min-height:100vh;flex-direction:column}
+.screen.on{display:flex}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+.cap{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.card{background:#fff;border:1px solid var(--soft);border-radius:14px}
+.iconbtn{width:44px;height:44px;border-radius:22px;border:1px solid #D5DEE2;background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;color:var(--ink)}
+.ghost{width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:0;background:none;color:var(--ink);cursor:pointer;flex-shrink:0}
+/* home */
+.home-h{display:flex;align-items:center;justify-content:space-between;padding:20px 20px 12px}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:36px;height:36px;border-radius:10px;background:var(--teal);display:flex;align-items:center;justify-content:center}
+.scroll{flex-grow:1;padding:8px 20px 110px;display:flex;flex-direction:column;gap:20px}
+.hero{background:var(--navy);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.cta{min-height:48px;border-radius:12px;background:var(--mint);color:var(--navy);font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px;border:0;cursor:pointer;width:100%}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tile{padding:14px;display:flex;flex-direction:column;gap:4px}
+.tile b{font-size:26px;font-weight:800}
+.tile span{font-size:12px;color:var(--muted)}
+.item{padding:14px 16px;display:flex;align-items:center;gap:12px;border-top:1px solid var(--hair)}
+.item:first-child{border-top:0}
+.item .t{display:flex;flex-direction:column;gap:3px;flex-grow:1;min-width:0}
+.pillst{font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;white-space:nowrap}
+.st-sent{background:var(--teal-l);color:var(--teal-d)}.st-wait{background:var(--warn-l);color:#9A3412}.st-draft{background:#EEF1F3;color:#3E525D}
+.empty{padding:18px 16px;color:var(--muted);font-size:14px;line-height:1.5}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--soft);padding:6px 8px calc(10px + env(safe-area-inset-bottom))}
+nav.tabs .in{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+nav.tabs button{min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;background:none;color:var(--muted);font-size:11px;font-weight:600;cursor:pointer}
+nav.tabs button.on{color:var(--teal);font-weight:700}
+/* flow */
+.flow-h{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--soft);padding:14px 12px;display:flex;flex-direction:column;gap:12px}
+.flow-h .row1{display:flex;align-items:center;gap:4px}
+.flow-h .ttl{display:flex;flex-direction:column;flex-grow:1}
+.flow-h .ttl b{font-size:17px}.flow-h .ttl span{font-size:12px;color:var(--muted)}
+.saved{font-size:12px;color:var(--muted);padding-right:8px}
+.prog{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:0 8px}
+.prog div{height:4px;border-radius:2px;background:#D5DEE2}.prog div.on{background:var(--teal)}
+.body{flex-grow:1;padding:20px 20px 120px;display:flex;flex-direction:column;gap:18px}
+.step{display:none;flex-direction:column;gap:18px}.step.on{display:flex}
 .lbl{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
 .req:after{content:" *";color:var(--warn)}
+.sub{font-weight:500;color:var(--muted)}
 .hint{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.45}
-.inp{width:100%;min-height:48px;border:1px solid var(--line);border-radius:10px;padding:0 14px;font:inherit;font-size:16px;color:var(--ink);background:#fff}
-textarea.inp{padding:12px 14px;min-height:90px}
+.inp{width:100%;min-height:48px;border:1px solid var(--line);border-radius:10px;padding:0 14px;font-size:16px;color:var(--ink);background:#fff}
+.inp[readonly],.inp:disabled{background:#EEF2F4;color:#3E525D}
+textarea.inp{padding:12px 14px;min-height:88px;resize:vertical}
 .inp:focus{outline:2px solid var(--teal);outline-offset:1px;border-color:var(--teal)}
-.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.g32{display:grid;grid-template-columns:3fr 2fr;gap:12px}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
-.seg label{position:relative;min-height:46px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:14px;border-left:1px solid var(--line);padding:0 4px;cursor:pointer}
+.seg label{position:relative;min-height:46px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:14px;font-weight:500;border-left:1px solid var(--line);padding:0 4px;cursor:pointer}
 .seg label:first-child{border-left:0}
-.seg input{position:absolute;opacity:0;inset:0;margin:0}
+.seg input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
 .seg label:has(input:checked){background:var(--teal);color:#fff;font-weight:700}
+.chkcard{padding:4px 14px;display:flex;flex-direction:column}
+.chk{min-height:44px;display:flex;align-items:center;gap:12px;font-size:15px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--teal);margin:0;flex-shrink:0}
+.rows{display:flex;flex-direction:column;overflow:hidden}
+.rowo{position:relative;min-height:56px;display:flex;align-items:center;gap:12px;padding:8px 14px;border-top:1px solid var(--hair);cursor:pointer}
+.rowo:first-child{border-top:0}
+.rowo input{width:20px;height:20px;accent-color:var(--teal);margin:0;flex-shrink:0}
+.rowo:has(input:checked){background:var(--teal-xl)}
+.rowo .nm{font-size:15px;font-weight:700}
+.rowo .ds{font-size:12px;color:var(--muted)}
 .pills{display:flex;flex-wrap:wrap;gap:8px}
 .pill{position:relative;min-height:44px;display:inline-flex;align-items:center;padding:0 14px;border:1px solid var(--line);border-radius:22px;background:#fff;font-size:14px;cursor:pointer}
-.pill input{position:absolute;opacity:0;inset:0;margin:0}
-.pill:has(input:checked){background:var(--navy);border-color:var(--navy);color:#fff;font-weight:700}
-.list{background:#fff;border:1px solid var(--soft);border-radius:12px;overflow:hidden}
-.row{min-height:50px;display:flex;align-items:center;gap:12px;padding:8px 14px;border-top:1px solid #E6ECEF;font-size:15px;cursor:pointer}
-.row:first-child{border-top:0}
-.row input{width:20px;height:20px;accent-color:var(--teal);margin:0;flex-shrink:0}
-.row:has(input:checked){background:#F1F9F8}
-.row small{display:block;font-size:12px;color:var(--muted)}
-.calc{display:flex;justify-content:space-between;align-items:center;background:#fff;border:1px solid var(--soft);border-radius:12px;padding:12px 14px;font-size:14px;color:var(--muted)}
-.calc b{color:var(--ink);font-size:16px}
-.dark{background:var(--navy);border-radius:14px;padding:16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;color:#C9D8DF;font-size:12px}
-.dark b{display:block;font-size:26px;color:#fff}
-.note{display:flex;gap:10px;background:#E8F1F6;color:#1D4E6B;border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.45}
-.ok{background:var(--teal-l);color:var(--teal-d);border-radius:10px;padding:10px 12px;font-size:13px;margin-top:8px}
-.bad{background:#FDF0E6;color:#7A2E0B}
-.err{background:#FDECEC;color:#8A1C1C;border-radius:10px;padding:10px 12px;font-size:14px;display:none}
-.sum{background:#fff;border:1px solid var(--soft);border-radius:14px;padding:14px 16px}
-.sum h3{margin:0 0 10px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between}
-.sum h3 button{border:0;background:none;color:var(--teal);font:inherit;font-weight:700;font-size:14px;text-transform:none;letter-spacing:0;cursor:pointer;min-height:32px}
-.sum dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px}
-.sum dt{color:var(--muted)}.sum dd{margin:0;font-weight:600;text-align:right}
-footer{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--soft);padding:12px 16px calc(14px + env(safe-area-inset-bottom))}
-.fbar{max-width:520px;margin:0 auto;display:flex;gap:10px}
-.btn{min-height:50px;border-radius:12px;font:inherit;font-weight:700;font-size:16px;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink);flex:1}
+.pill input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.pill:has(input:checked){background:var(--teal-l);border-color:var(--teal);color:var(--teal-d);font-weight:700}
+.depth{position:relative;display:flex;gap:12px;align-items:flex-start;padding:14px;border:1px solid var(--line);border-radius:12px;background:#fff;cursor:pointer}
+.depth input{width:20px;height:20px;accent-color:var(--teal);margin:2px 0 0;flex-shrink:0}
+.depth:has(input:checked){border:2px solid var(--teal);background:var(--teal-xl);padding:13px}
+.depth b{display:block;font-size:15px}.depth span{display:block;font-size:13px;color:var(--muted);line-height:1.4;margin-top:3px}
+.note{display:flex;gap:10px;align-items:flex-start;background:#E8F1F6;color:#1D4E6B;border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.45}
+.calc{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;margin-top:-6px}
+.calc span{font-size:14px;color:var(--muted)}.calc b{font-size:16px}
+.tl{display:flex;gap:14px}
+.tl .rail{display:flex;flex-direction:column;align-items:center;padding-top:34px}
+.dot{width:12px;height:12px;border-radius:6px}
+.bar{width:2px;height:72px;background:#C3CFD5}
+.tog{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;font-size:15px;cursor:pointer}
+.tog input{appearance:none;-webkit-appearance:none;width:46px;height:28px;border-radius:14px;background:#C3CFD5;position:relative;cursor:pointer;flex-shrink:0;margin:0;transition:background .15s}
+.tog input:after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:11px;background:#fff;transition:left .15s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.tog input:checked{background:var(--teal)}.tog input:checked:after{left:21px}
+.los{background:var(--navy);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.los .k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.los b{font-size:28px;font-weight:800;color:#fff}.los small{font-size:14px;font-weight:600;color:#C9D8DF}
+.los .d{font-size:12px;color:#C9D8DF}
+.losbar{height:8px;border-radius:4px;background:#24465C;display:flex;overflow:hidden}
+.chip{display:flex;align-items:center;gap:8px;margin-top:8px;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.4}
+.chip.ok{background:var(--teal-l);color:var(--teal-d)}.chip.bad{background:var(--warn-l);color:#7A2E0B}
+.err{display:none;background:#FDECEC;color:#8A1C1C;border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.4}
+.foot{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--soft);padding:12px 20px calc(14px + env(safe-area-inset-bottom))}
+.foot .in{max-width:520px;margin:0 auto;display:flex;gap:10px}
+.btn{min-height:50px;border-radius:12px;font-weight:700;font-size:16px;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink);flex:1;display:flex;align-items:center;justify-content:center;gap:8px}
 .btn.pri{background:var(--teal);border-color:var(--teal);color:#fff;flex:2}
 .btn:disabled{opacity:.6}
-.done{display:none;flex-direction:column;align-items:center;text-align:center;gap:14px;padding:60px 10px}
+.linkbtn{min-height:44px;border:0;background:none;color:var(--teal);font-weight:600;font-size:15px;cursor:pointer;width:100%}
+/* review */
+.alertcard{background:var(--warn-l);border:1px solid #F3C9A8;border-radius:14px;padding:14px 16px;display:flex;gap:12px;align-items:center}
+.alertcard .ic{width:44px;height:44px;border-radius:12px;background:var(--warn);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sum{padding:16px;display:flex;flex-direction:column;gap:12px}
+.sum .hd{display:flex;justify-content:space-between;align-items:center}
+.sum .hd button{border:0;background:none;color:var(--teal);font-weight:700;font-size:14px;min-height:32px;cursor:pointer}
+.sum dl{margin:0;display:grid;grid-template-columns:auto 1fr;column-gap:16px;row-gap:8px;font-size:14px}
+.sum dt{color:var(--muted)}.sum dd{margin:0;font-weight:600;text-align:right}
+.banner{display:none;background:var(--warn-l);color:#6B2A0A;font-size:13px;padding:10px 14px;border-radius:12px;line-height:1.4}
+.banner button{border:0;background:none;color:var(--warn);font-weight:700;text-decoration:underline;cursor:pointer;padding:0 0 0 6px}
+.done{align-items:center;justify-content:center;text-align:center;gap:14px;padding:60px 24px}
 .done .ic{width:72px;height:72px;border-radius:36px;background:var(--teal-l);display:flex;align-items:center;justify-content:center}
-.iconbtn{width:44px;height:44px;border-radius:22px;border:1px solid var(--soft);background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
-.banner{display:none;background:#FDF0E6;color:#6B2A0A;font-size:13px;padding:10px 16px;border-bottom:1px solid #F3C9A8;line-height:1.4}
-.banner button{border:0;background:none;color:var(--warn);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;padding:0 0 0 6px}
-#setup{display:none;flex-direction:column;gap:18px;padding:28px 16px 40px;max-width:520px;margin:0 auto}
-#setup .hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:10px 0 6px}
-#setup .hero img{width:84px;height:84px;border-radius:22px}
-.setup-on .app{display:none}.setup-on #setup{display:flex}
+.hero2{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:20px 0 6px}
+.hero2 img{width:84px;height:84px;border-radius:22px}
 </style>
 </head>
 <body>
-<div id="setup">
-  <div class="hero">
-    <img src="icons/icon-192.png" alt="">
-    <h2>SSI Report</h2>
-    <p style="margin:0;color:var(--muted);font-size:14px;line-height:1.5">Surgical site infection reporting · feasibility study</p>
-  </div>
-  <div><label class="lbl req" for="setResident">Your name</label><input class="inp" id="setResident" placeholder="Dr."></div>
-  <div><label class="lbl req" for="setDept">Your department</label><select class="inp" id="setDept" data-opts="DEPTS"></select></div>
-  <div><label class="lbl req" for="setCode">Study access code</label><input class="inp" id="setCode" autocapitalize="characters" autocomplete="off"><div class="hint">Given by the study investigator. Saved on this phone only.</div></div>
-  <div class="err" id="setErr"></div>
-  <button class="btn pri" style="flex:none" id="setSave" type="button" onclick="saveSetup()">Save and start</button>
-  <button class="btn" style="flex:none;display:none" id="setCancel" type="button" onclick="closeSetup()">Cancel</button>
-</div>
-<div class="app">
-  <header>
-    <div class="top">
-      <div class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z"/><path d="M12 8v6M9 11h6"/></svg></div>
-      <div class="ttl"><b>New SSI report</b><span id="stepLbl">Step 1 of 5 · Patient</span></div>
-      <span class="saved" id="saved"></span>
-      <button class="iconbtn" type="button" aria-label="Settings" onclick="openSetup()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#10212B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button>
-    </div>
-    <div class="bar" id="bar"><div class="on"></div><div></div><div></div><div></div><div></div></div>
-  </header>
-  <div class="banner" id="outboxBanner"></div>
 
-  <main id="main">
-    <!-- STEP 1 -->
-    <section class="step on" data-title="Patient">
-      <div class="note">Use the study case code and initials only. No full names, hospital numbers or photos.</div>
-      <div class="grid2">
-        <div><label class="lbl req" for="resident">Reporting resident</label><input class="inp" id="resident" name="resident" placeholder="Dr."></div>
-        <div><label class="lbl req" for="dept">Your department</label><select class="inp" id="dept" name="dept" data-opts="DEPTS"></select></div>
+<!-- ============ SETUP ============ -->
+<section class="screen" id="s-setup">
+  <div class="body" style="padding-bottom:40px">
+    <div class="hero2">
+      <img src="icons/icon-192.png" alt="">
+      <span style="font-size:22px;font-weight:800">SSI Report</span>
+      <span style="color:var(--muted);font-size:14px;line-height:1.5">Orthopedic surgical site infection reporting · feasibility study</span>
+    </div>
+    <div><label class="lbl req" for="setResident">Your name</label><input class="inp" id="setResident" placeholder="Dr."></div>
+    <div><label class="lbl" for="setYear">Year level</label><select class="inp" id="setYear"><option value="">—</option><option>Year I</option><option>Year II</option><option>Year III</option><option>Year IV</option><option>Fellow / Consultant</option></select></div>
+    <div><label class="lbl req" for="setCode">Study access code</label><input class="inp" id="setCode" autocapitalize="characters" autocomplete="off" spellcheck="false"><div class="hint">Given by the study investigator. Saved on this phone only.</div></div>
+    <div class="err" id="setErr"></div>
+    <button class="btn pri" style="flex:none" id="setSave" type="button" onclick="saveSetup()">Save and start</button>
+    <button class="btn" style="flex:none;display:none" id="setCancel" type="button" onclick="show('home')">Cancel</button>
+  </div>
+</section>
+
+<!-- ============ HOME ============ -->
+<section class="screen" id="s-home">
+  <header class="home-h">
+    <div class="brand">
+      <div class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z"/><path d="M12 8v6M9 11h6"/></svg></div>
+      <div style="display:flex;flex-direction:column"><span style="font-weight:800;font-size:17px;letter-spacing:-.01em">SSI Report</span><span style="font-size:12px;color:var(--muted)">NMMC · Dept. of Orthopedics</span></div>
+    </div>
+    <button class="iconbtn" type="button" aria-label="Settings" onclick="openSetup()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button>
+  </header>
+  <main class="scroll">
+    <div style="display:flex;flex-direction:column;gap:2px">
+      <span style="font-size:14px;color:var(--muted)" id="greet">Good day,</span>
+      <span style="font-size:24px;font-weight:800;letter-spacing:-.02em" id="homeName">Doctor</span>
+      <span style="font-size:13px;color:var(--muted)" id="homeRole">Orthopedics</span>
+    </div>
+    <div class="banner" id="outboxBanner"></div>
+    <div class="hero">
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <span style="font-size:19px;font-weight:700;color:#fff">Report a surgical site infection</span>
+        <span style="font-size:14px;line-height:1.45;color:#C9D8DF">Takes about 3 minutes. Saves as a draft at every step — works offline on the ward.</span>
       </div>
-      <div class="grid2">
-        <div><label class="lbl req" for="code">Study case code</label><input class="inp" id="code" name="code" autocapitalize="characters"></div>
-        <div><label class="lbl req" for="initials">Patient initials</label><input class="inp" id="initials" name="initials" autocapitalize="characters"></div>
+      <button class="cta" type="button" onclick="startNew()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0F2A3D" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>New SSI report</button>
+    </div>
+    <button class="card" id="draftCard" type="button" onclick="continueDraft()" style="display:none;padding:14px 16px;align-items:center;gap:12px;text-align:left;cursor:pointer;color:var(--ink);width:100%">
+      <span style="width:40px;height:40px;border-radius:10px;background:var(--warn-l);display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B4410F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg></span>
+      <span style="display:flex;flex-direction:column;gap:2px;flex-grow:1"><span style="font-size:15px;font-weight:700">Continue draft</span><span style="font-size:13px;color:var(--muted)" id="draftInfo"></span></span>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4F6470" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
+    </button>
+    <section style="display:flex;flex-direction:column;gap:10px">
+      <span class="cap">This month · this phone</span>
+      <div class="tiles">
+        <div class="card tile"><b id="tSent">0</b><span>Submitted</span></div>
+        <div class="card tile"><b id="tDraft">0</b><span>Drafts</span></div>
+        <div class="card tile"><b id="tWait" style="color:var(--warn)">0</b><span>Waiting to send</span></div>
       </div>
-      <div class="grid2">
-        <div><label class="lbl req" for="age">Age (years)</label><input class="inp" id="age" name="age" type="number" inputmode="numeric" min="0" max="120"></div>
-        <div><span class="lbl req">Sex</span><div class="seg" data-radio="sex" data-opts="SEX"></div></div>
-      </div>
-      <div class="grid2">
-        <div><label class="lbl" for="weight">Weight (kg)</label><input class="inp" id="weight" name="weight" type="number" inputmode="decimal"></div>
-        <div><label class="lbl" for="height">Height (cm)</label><input class="inp" id="height" name="height" type="number" inputmode="decimal"></div>
-      </div>
-      <div class="calc">BMI (auto)<b id="bmi">—</b></div>
-      <div><span class="lbl req">ASA physical status</span><div class="seg" data-radio="asa" data-opts="ASA"></div></div>
-      <div><span class="lbl">Host risk factors</span><div class="list" data-check="risks" data-opts="RISKS"></div></div>
-      <div><label class="lbl req" for="ward">Ward / service</label><select class="inp" id="ward" name="ward" data-opts="DEPTS"></select></div>
     </section>
+    <section style="display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="cap">Recent reports</span><button type="button" class="linkbtn" style="width:auto;min-height:32px;font-size:14px" onclick="show('reports')">See all</button></div>
+      <div class="card" id="recentList"></div>
+    </section>
+  </main>
+  <nav class="tabs"><div class="in">
+    <button type="button" class="on" onclick="show('home')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg>Home</button>
+    <button type="button" onclick="show('reports')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Reports</button>
+    <button type="button" onclick="startNew()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>New</button>
+    <button type="button" onclick="openSetup()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Profile</button>
+  </div></nav>
+</section>
+
+<!-- ============ REPORTS ============ -->
+<section class="screen" id="s-reports">
+  <header style="padding:20px 20px 8px;display:flex;flex-direction:column;gap:14px">
+    <span style="font-size:24px;font-weight:800;letter-spacing:-.02em">My reports</span>
+    <span style="font-size:13px;color:var(--muted);line-height:1.45">Reports sent from this phone. The full study data is in the investigator's sheet.</span>
+  </header>
+  <main class="scroll" style="padding-top:8px"><div class="banner" id="outboxBanner2"></div><div class="card" id="allList"></div></main>
+  <nav class="tabs"><div class="in">
+    <button type="button" onclick="show('home')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg>Home</button>
+    <button type="button" class="on" onclick="show('reports')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Reports</button>
+    <button type="button" onclick="startNew()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>New</button>
+    <button type="button" onclick="openSetup()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Profile</button>
+  </div></nav>
+</section>
+
+<!-- ============ REPORT FLOW ============ -->
+<section class="screen" id="s-flow">
+  <header class="flow-h">
+    <div class="row1">
+      <button class="ghost" type="button" id="flowBack" aria-label="Back" onclick="back()"></button>
+      <div class="ttl"><b>New SSI report</b><span id="stepLbl">Step 1 of 4 · Patient demographics</span></div>
+      <span class="saved" id="saved"></span>
+    </div>
+    <div class="prog" id="prog"><div class="on"></div><div></div><div></div><div></div></div>
+  </header>
+  <main class="body" id="form">
+
+    <!-- STEP 1 -->
+    <div class="step on" data-t="Patient demographics">
+      <div class="note"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1D4E6B" stroke-width="2" stroke-linecap="round" style="flex-shrink:0;margin-top:1px"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg><span>Use the study case code and initials only. No full names, hospital numbers or photos of faces.</span></div>
+      <div class="g2">
+        <div><label class="lbl req" for="code">Study case code</label><input class="inp" id="code" name="code" autocapitalize="characters" placeholder="e.g. SSI-001"></div>
+        <div><label class="lbl req" for="initials">Patient initials</label><input class="inp" id="initials" name="initials" autocapitalize="characters" placeholder="J.D.C."></div>
+      </div>
+      <div class="g2">
+        <div><label class="lbl req" for="age">Age (years)</label><input class="inp" id="age" name="age" type="number" inputmode="numeric" min="0" max="120" placeholder="0"></div>
+        <div><span class="lbl req">Sex</span><div class="seg" role="radiogroup" aria-label="Sex"><label><input type="radio" name="sex" value="Male">Male</label><label><input type="radio" name="sex" value="Female">Female</label></div></div>
+      </div>
+      <div class="g2">
+        <div><label class="lbl" for="weight">Weight (kg)</label><input class="inp" id="weight" name="weight" type="number" inputmode="decimal" placeholder="0"></div>
+        <div><label class="lbl" for="height">Height (cm)</label><input class="inp" id="height" name="height" type="number" inputmode="decimal" placeholder="0"></div>
+      </div>
+      <div class="card calc"><span>BMI (auto)</span><b id="bmi">— kg/m²</b></div>
+      <div><span class="lbl req">ASA physical status</span><div class="seg" role="radiogroup" aria-label="ASA class">
+        <label><input type="radio" name="asa" value="I">I</label><label><input type="radio" name="asa" value="II">II</label><label><input type="radio" name="asa" value="III">III</label><label><input type="radio" name="asa" value="IV">IV</label><label><input type="radio" name="asa" value="V">V</label></div></div>
+      <fieldset style="border:0;margin:0;padding:0"><legend class="lbl">Host risk factors</legend>
+        <div class="card chkcard" id="risksBox"></div></fieldset>
+    </div>
 
     <!-- STEP 2 -->
-    <section class="step" data-title="Procedure">
-      <div class="grid2">
+    <div class="step" data-t="Procedure">
+      <div class="g32">
         <div><label class="lbl req" for="procDate">Procedure date</label><input class="inp" id="procDate" name="procDate" type="date"></div>
         <div><label class="lbl" for="incision">Incision time</label><input class="inp" id="incision" name="incision" type="time"></div>
       </div>
-      <div><span class="lbl req">Surgical specialty</span><div class="pills" data-radio="specialty" data-opts="SPECS" data-style="pill"></div></div>
-      <div><span class="lbl req" id="catLbl">Procedure category</span><div class="list" id="catList"></div></div>
-      <div><label class="lbl req" for="procName">Procedure performed</label><input class="inp" id="procName" name="procName" placeholder="Include side/eye and approach"></div>
-      <div><span class="lbl req">Urgency</span><div class="seg" data-radio="urgency" data-opts="URGENCY"></div></div>
-      <div><span class="lbl req">Wound class</span><div class="list" data-radio="woundClass" data-opts="WOUND" data-style="row"></div>
-        <div class="hint">II: GI, GU, biliary, respiratory or oropharynx entered under control. III: open traumatic wound, gross spillage. IV: established infection or perforated viscus.</div></div>
-      <div class="grid2">
-        <div><span class="lbl req">Implant left in</span><div class="seg" data-radio="implant" data-opts="YN"></div></div>
-        <div><label class="lbl" for="duration">Duration (min)</label><input class="inp" id="duration" name="duration" type="number" inputmode="numeric"></div>
+      <fieldset style="border:0;margin:0;padding:0"><legend class="lbl req">Procedure category</legend>
+        <div class="card rows" id="catBox"></div></fieldset>
+      <div><label class="lbl req" for="procName">Procedure performed</label><input class="inp" id="procName" name="procName" placeholder="e.g. ORIF distal radius, left"><div class="hint">Include side and approach. This is used to set the surveillance window.</div></div>
+      <div><span class="lbl req">Urgency</span><div class="seg" role="radiogroup" aria-label="Urgency"><label><input type="radio" name="urgency" value="Elective">Elective</label><label><input type="radio" name="urgency" value="Emergency">Emergency</label></div></div>
+      <div><span class="lbl req">Wound class</span><div class="seg" role="radiogroup" aria-label="Wound class">
+        <label><input type="radio" name="woundClass" value="I – Clean">I Clean</label>
+        <label><input type="radio" name="woundClass" value="II – Clean-contaminated">II CC</label>
+        <label><input type="radio" name="woundClass" value="III – Contaminated">III Cont.</label>
+        <label><input type="radio" name="woundClass" value="IV – Dirty / infected">IV Dirty</label></div>
+        <div class="hint">Open fractures are class III; old open or infected wounds class IV.</div></div>
+      <div><label class="lbl" for="duration">Operative duration (min)</label><input class="inp" id="duration" name="duration" type="number" inputmode="numeric" placeholder="0"></div>
+      <div><span class="lbl req">Antibiotic prophylaxis ≤ 60 min before incision</span><div class="seg" role="radiogroup" aria-label="Prophylaxis timing">
+        <label><input type="radio" name="abx" value="Yes">Yes</label><label><input type="radio" name="abx" value="No">No</label><label><input type="radio" name="abx" value="Unknown">Unknown</label></div></div>
+      <div><label class="lbl" for="agent">Agent</label><select class="inp" id="agent" name="agent"><option value="">—</option><option>Cefazolin</option><option>Cefuroxime</option><option>Ceftriaxone</option><option>Clindamycin</option><option>Vancomycin</option><option>Cefazolin + Gentamicin</option><option>None given</option><option>Other</option></select></div>
+      <div class="g2">
+        <div><label class="lbl" for="surgeon">Primary surgeon</label><input class="inp" id="surgeon" name="surgeon" placeholder="Dr."></div>
+        <div><label class="lbl" for="resident">Resident</label><input class="inp" id="resident" name="resident" readonly></div>
       </div>
-      <div class="hint" style="margin-top:-10px">Mesh, IOL, shunt, prosthesis or hardware → 90-day surveillance window.</div>
-      <div><span class="lbl req">Antibiotic prophylaxis ≤ 60 min before incision</span><div class="seg" data-radio="abx" data-opts="ABX"></div></div>
-      <div><label class="lbl" for="agent">Prophylactic agent</label><select class="inp" id="agent" name="agent" data-opts="AGENTS" data-blank="1"></select></div>
-      <div><label class="lbl" for="surgeon">Primary surgeon</label><input class="inp" id="surgeon" name="surgeon" placeholder="Dr."></div>
-    </section>
+    </div>
 
     <!-- STEP 3 -->
-    <section class="step" data-title="Hospital stay">
-      <div><label class="lbl req" for="admDate">Admission date</label><input class="inp" id="admDate" name="admDate" type="date"></div>
-      <div><label class="lbl" for="disDate">Discharge date</label><input class="inp" id="disDate" name="disDate" type="date"><div class="hint">Leave blank if still admitted.</div></div>
-      <div class="dark"><div><b id="los1">—</b>Pre-op days</div><div><b id="los2">—</b>Post-op days</div><div><b id="los3" style="color:#2BB3A8">—</b>Total LOS</div></div>
-      <div><span class="lbl">ICU admission during stay</span><div class="seg" data-radio="icu" data-opts="YN"></div></div>
-      <div><span class="lbl req">Readmitted because of SSI</span><div class="seg" data-radio="readmit" data-opts="YN"></div></div>
-      <div id="readmBox" style="display:none"><label class="lbl" for="readmDate">Readmission date</label><input class="inp" id="readmDate" name="readmDate" type="date"></div>
-      <div><label class="lbl" for="disposition">Discharge disposition</label><select class="inp" id="disposition" name="disposition" data-opts="DISPO" data-blank="1"></select></div>
-    </section>
+    <div class="step" data-t="Hospital stay">
+      <div class="card" style="padding:16px">
+        <div class="tl">
+          <div class="rail"><div class="dot" style="background:var(--navy)"></div><div class="bar"></div><div class="dot" style="background:var(--teal)"></div><div class="bar"></div><div class="dot" style="border:2px solid var(--navy)"></div></div>
+          <div style="display:flex;flex-direction:column;gap:14px;flex-grow:1">
+            <div><label class="lbl req" for="admDate">Admission date</label><input class="inp" id="admDate" name="admDate" type="date"></div>
+            <div><label class="lbl" for="procDate2">Procedure date <span class="sub">· from step 2</span></label><input class="inp" id="procDate2" type="date" readonly tabindex="-1"></div>
+            <div><label class="lbl" for="disDate">Discharge date</label><input class="inp" id="disDate" name="disDate" type="date"></div>
+          </div>
+        </div>
+        <label class="tog" style="border-top:1px solid var(--hair);margin-top:14px">Still admitted<input type="checkbox" role="switch" id="stillAdmitted"></label>
+      </div>
+      <section class="los" aria-label="Length of stay">
+        <span class="cap" style="color:#9FC3CF">Length of stay · auto-calculated</span>
+        <div class="k">
+          <div><b id="los1">—</b><small> d</small><div class="d">Pre-op</div></div>
+          <div><b id="los2">—</b><small> d</small><div class="d">Post-op</div></div>
+          <div><b id="los3" style="color:var(--mint)">—</b><small> d</small><div class="d">Total LOS</div></div>
+        </div>
+        <div class="losbar"><div id="lb1" style="width:0;background:#9FC3CF"></div><div id="lb2" style="width:0;background:var(--mint)"></div></div>
+      </section>
+      <div class="card" style="padding:4px 16px;display:flex;flex-direction:column">
+        <label class="tog">ICU admission during stay<input type="checkbox" role="switch" id="icuSw"></label>
+        <label class="tog" style="border-top:1px solid var(--hair)">Readmitted because of SSI<input type="checkbox" role="switch" id="readmitSw"></label>
+        <div id="readmBox" style="display:none;padding-bottom:14px"><label class="lbl" for="readmDate">Readmission date</label><input class="inp" id="readmDate" name="readmDate" type="date"></div>
+      </div>
+      <div><label class="lbl" for="disposition">Discharge disposition</label><select class="inp" id="disposition" name="disposition"><option value="">—</option><option>Home</option><option>Home with wound care / OPD dressing</option><option>Transferred to another facility</option><option>Discharged against advice</option><option>Died</option></select></div>
+    </div>
 
     <!-- STEP 4 -->
-    <section class="step" data-title="Infection">
-      <div><label class="lbl req" for="onset">Date of SSI onset</label><input class="inp" id="onset" name="onset" type="date"><div id="podBox"></div></div>
-      <div><span class="lbl req">Depth of infection (CDC / NHSN)</span><div class="list" data-radio="depth" data-opts="DEPTH" data-style="row"></div></div>
-      <div><span class="lbl">Findings present</span><div class="list" data-check="findings" data-opts="FINDINGS"></div></div>
-      <div><label class="lbl" for="organism">Organism &amp; sensitivity</label><input class="inp" id="organism" name="organism" placeholder="“Pending” or “not cultured” if none yet"></div>
-      <div><span class="lbl">Management</span><div class="pills" data-check="mgmt" data-opts="MGMT" data-style="pill"></div></div>
-      <div><label class="lbl" for="notes">Clinical notes</label><textarea class="inp" id="notes" name="notes"></textarea></div>
-    </section>
-
-    <!-- STEP 5 -->
-    <section class="step" data-title="Review & submit">
-      <h2>Review report</h2>
-      <div id="summary" style="display:flex;flex-direction:column;gap:12px"></div>
-      <label class="row" style="background:#fff;border:1px solid var(--soft);border-radius:12px"><input type="checkbox" id="confirmBox" name="confirm">I confirm this report is accurate and was reviewed with my attending surgeon.</label>
-      <div class="err" id="err"></div>
-    </section>
-
-    <div class="done" id="done">
-      <div class="ic"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#0B6E69" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></div>
-      <h2 id="doneTitle">Report submitted</h2>
-      <p id="doneMsg" style="margin:0;color:var(--muted);line-height:1.5"></p>
-      <button class="btn pri" style="flex:none;width:100%" onclick="newReport()">New report</button>
+    <div class="step" data-t="Infection details">
+      <div><label class="lbl req" for="onset">Date of SSI onset</label><input class="inp" id="onset" name="onset" type="date"><div id="podChip"></div></div>
+      <fieldset style="border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:10px"><legend class="lbl req">Depth of infection (CDC / NHSN)</legend>
+        <label class="depth"><input type="radio" name="depth" value="Superficial incisional – skin and subcutaneous tissue"><span><b>Superficial incisional</b><span>Skin and subcutaneous tissue of the incision only</span></span></label>
+        <label class="depth"><input type="radio" name="depth" value="Deep incisional – fascia and muscle"><span><b>Deep incisional</b><span>Fascia and muscle layers</span></span></label>
+        <label class="depth"><input type="radio" name="depth" value="Organ / space – e.g. intra-abdominal, joint/bone, meningitis, endophthalmitis, deep neck"><span><b>Organ / space</b><span>Deeper than fascia — joint, bone (osteomyelitis), disc space, abscess</span></span></label>
+      </fieldset>
+      <fieldset style="border:0;margin:0;padding:0"><legend class="lbl">Findings present</legend><div class="card chkcard" id="findBox"></div></fieldset>
+      <div><label class="lbl" for="organism">Organism &amp; sensitivity</label><input class="inp" id="organism" name="organism" placeholder="e.g. S. aureus (MRSA) — pending"></div>
+      <fieldset style="border:0;margin:0;padding:0"><legend class="lbl">Management</legend><div class="pills" id="mgmtBox"></div></fieldset>
+      <div><label class="lbl" for="notes">Clinical notes</label><textarea class="inp" id="notes" name="notes" placeholder="Course, imaging, labs (ESR/CRP)…"></textarea></div>
     </div>
   </main>
-
-  <footer id="footer"><div class="fbar">
-    <button class="btn" id="back" onclick="go(-1)">Back</button>
-    <button class="btn pri" id="next" onclick="go(1)">Next</button>
+  <footer class="foot"><div class="in">
+    <button class="btn" type="button" id="btnBack" onclick="back()">Cancel</button>
+    <button class="btn pri" type="button" id="btnNext" onclick="next()">Next</button>
   </div></footer>
-</div>
+</section>
+
+<!-- ============ REVIEW ============ -->
+<section class="screen" id="s-review">
+  <header class="flow-h" style="flex-direction:row;align-items:center;gap:4px">
+    <button class="ghost" type="button" aria-label="Back" onclick="openStep(3)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <div class="ttl" style="display:flex;flex-direction:column;flex-grow:1"><b style="font-size:17px">Review report</b><span class="mono" style="font-size:12px;color:var(--muted)" id="revCode">draft</span></div>
+  </header>
+  <main class="body" style="gap:14px;padding-bottom:170px">
+    <div class="alertcard">
+      <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z"/><path d="M12 8v5M12 16.5v.01"/></svg></div>
+      <div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:16px;font-weight:800" id="revDepth">SSI</span><span style="font-size:13px;color:#6B2A0A" id="revPod"></span></div>
+    </div>
+    <div id="summary" style="display:flex;flex-direction:column;gap:14px"></div>
+    <label class="chk" style="align-items:flex-start;font-size:14px;line-height:1.45;padding:4px 2px"><input type="checkbox" id="confirmBox" style="margin-top:1px">I confirm this report is accurate and was reviewed with my attending surgeon.</label>
+    <div class="err" id="err"></div>
+  </main>
+  <footer class="foot"><div class="in" style="flex-direction:column;gap:8px">
+    <button class="btn pri" type="button" id="btnSubmit" onclick="submit()" style="flex:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg>Submit to Infection Control</button>
+    <button class="linkbtn" type="button" onclick="saveDraftAndHome()">Save as draft</button>
+  </div></footer>
+</section>
+
+<!-- ============ DONE ============ -->
+<section class="screen done" id="s-done">
+  <div class="ic"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#0B6E69" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></div>
+  <span style="font-size:22px;font-weight:800" id="doneTitle">Report submitted</span>
+  <p id="doneMsg" style="margin:0;color:var(--muted);line-height:1.5"></p>
+  <button class="btn pri" type="button" style="flex:none;width:100%" onclick="show('home')">Back to home</button>
+  <button class="linkbtn" type="button" onclick="startNew()">New report</button>
+</section>
 
 <script>
-var L = {
-  DEPTS:['General Surgery','Orthopedics','ENT – Head & Neck','Ophthalmology','Urology','Neurosurgery','OB–Gynecology','Other'],
-  SEX:['Male','Female'], ASA:['I','II','III','IV','V'], YN:['Yes','No'],
-  RISKS:['Diabetes mellitus','Current smoker','Obesity (BMI ≥ 30)','Steroids / immunosuppression','Malnutrition / low albumin','Remote infection at time of surgery','Previous SSI','None'],
-  URGENCY:['Elective','Emergency'],
-  WOUND:['I – Clean','II – Clean-contaminated','III – Contaminated','IV – Dirty / infected'],
-  ABX:['Yes','No','Not indicated','Unknown'],
-  AGENTS:['Cefazolin','Cefuroxime','Cefoxitin','Ceftriaxone','Ampicillin–sulbactam','Cefazolin + Metronidazole','Clindamycin','Vancomycin','Gentamicin','Intracameral antibiotic (eye)','None given','Other'],
-  DISPO:['Still admitted','Home','Home with wound care / OPD dressing','Transferred to another facility','Discharged against advice','Died'],
-  DEPTH:['Superficial incisional – skin and subcutaneous tissue','Deep incisional – fascia and muscle','Organ / space – e.g. intra-abdominal, joint/bone, meningitis, endophthalmitis, deep neck'],
-  FINDINGS:['Purulent drainage','Organism identified (culture)','Pain or tenderness','Localized swelling, erythema or heat','Fever > 38 °C','Spontaneous dehiscence / deliberately opened','Abscess on exam, imaging or re-operation','Diagnosed by attending surgeon'],
-  MGMT:['IV antibiotics','Oral antibiotics','I&D / debridement','Re-operation / washout','Percutaneous drainage','Implant retained','Implant removed','Intravitreal antibiotics','VAC therapy']
-};
-var CATS = {
-  'General Surgery':['Hernia repair (inguinal, umbilical, ventral, incisional)','Cholecystectomy / biliary','Appendectomy','Colorectal (colectomy, anterior resection, stoma)','Exploratory laparotomy','Gastric / small bowel','Hepatobiliary / pancreas','Breast surgery','Thyroid / parathyroid','Soft tissue / skin (excision, debridement, graft)'],
-  'Orthopedics':['Arthroplasty (hip, knee, shoulder)','Fracture fixation (ORIF, IM nail, ex-fix)','Spine (fusion, decompression, instrumentation)','Arthroscopy / soft tissue (ligament, tendon)','Amputation / debridement'],
-  'ENT':['Tonsillectomy / adenoidectomy','Ear surgery (mastoidectomy, tympanoplasty, cochlear implant)','Nose & sinus (FESS, septoplasty, rhinoplasty)','Head & neck oncologic (neck dissection, laryngectomy, flap)','Thyroid / parotid','Airway (tracheostomy, laryngeal)'],
-  'Ophthalmology':['Cataract surgery (phaco, SICS, ECCE, IOL)','Glaucoma surgery (trabeculectomy, tube shunt)','Vitreoretinal (vitrectomy, scleral buckle, intravitreal injection)','Corneal surgery (keratoplasty)','Oculoplastic / orbit (eyelid, DCR, enucleation, evisceration)','Ocular trauma (open globe repair)'],
-  'Urology':['Endoscopic lower tract (TURP, TURBT)','Stone surgery (PCNL, ureteroscopy, open)','Nephrectomy','Prostatectomy','Cystectomy / urinary diversion','Reconstructive (pyeloplasty, urethroplasty, reimplant)','Scrotal / penile (hydrocele, orchiectomy, circumcision, prosthesis)'],
-  'Neurosurgery':['Craniotomy (tumor, trauma, vascular)','CSF diversion (VP shunt, EVD, ETV)','Burr hole (chronic SDH, biopsy)','Spinal surgery (laminectomy, discectomy, fusion)','Cranioplasty','Transsphenoidal'],
-  'OB–Gyn':['Cesarean section','Hysterectomy','Adnexal surgery','Myomectomy'],
-  'Other':['Other procedure (specify in “Procedure performed”)']
-};
-L.SPECS = Object.keys(CATS);
-
-var REQ = [
-  ['resident','dept','code','initials','age','sex','asa','ward'],
-  ['procDate','specialty','category','procName','urgency','woundClass','implant','abx'],
-  ['admDate','readmit'],
-  ['onset','depth'],
-  []
-];
-var NAMES = {resident:'Reporting resident',dept:'Your department',code:'Study case code',initials:'Patient initials',age:'Age',sex:'Sex',asa:'ASA',ward:'Ward / service',procDate:'Procedure date',specialty:'Specialty',category:'Procedure category',procName:'Procedure performed',urgency:'Urgency',woundClass:'Wound class',implant:'Implant',abx:'Antibiotic prophylaxis',admDate:'Admission date',readmit:'Readmitted because of SSI',onset:'Date of SSI onset',depth:'Depth of infection'};
-/* ===== SET THIS after deploying the Apps Script web app ===== */
+/* ===== SERVER (Apps Script web app) ===== */
 var API_URL = 'https://script.google.com/macros/s/AKfycbzaPi3m9gSreFGTWVD4vxznUjuCdQ_4hEW1xYu7gi8dxZ1Y0K7ppXT37VoR2vmLr93l/exec';
-/* ============================================================ */
-var DRAFT_KEY = 'ssiDraft_v1', OUTBOX_KEY = 'ssiOutbox_v1', SETTINGS_KEY = 'ssiSettings_v1';
-var step = 0, startedAt = null;
+/* ======================================== */
+var DEPT = 'Orthopedics';
+var DRAFT_KEY='ssiDraft_v2', OUTBOX_KEY='ssiOutbox_v1', SETTINGS_KEY='ssiSettings_v1', HIST_KEY='ssiHistory_v1';
 
-function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+var CATS = [
+  ['HAND','Hand and wrist surgery'],
+  ['ADULT / FOOT','Adult reconstruction, foot and ankle'],
+  ['TRAUMA','Fracture fixation, trauma debridement'],
+  ['SPINE','Spine surgery'],
+  ['PEDIA','Pediatric orthopedics']
+];
+var RISKS = ['Diabetes mellitus','Current smoker','Obesity (BMI ≥ 30)','Steroids / immunosuppression','Malnutrition / low albumin','Remote infection at time of surgery','Previous SSI','None'];
+var FINDINGS = ['Purulent drainage','Organism identified (culture)','Pain or tenderness','Localized swelling, erythema or heat','Fever > 38 °C','Spontaneous dehiscence / deliberately opened','Abscess on exam, imaging or re-operation','Diagnosed by attending surgeon'];
+var MGMT = ['IV antibiotics','Oral antibiotics','I&D / debridement','Re-operation / washout','Implant retained','Implant removed','VAC therapy'];
+var REQ = [
+  {code:'Study case code',initials:'Patient initials',age:'Age',sex:'Sex',asa:'ASA class'},
+  {procDate:'Procedure date',category:'Procedure category',procName:'Procedure performed',urgency:'Urgency',woundClass:'Wound class',abx:'Antibiotic prophylaxis'},
+  {admDate:'Admission date'},
+  {onset:'Date of SSI onset',depth:'Depth of infection'}
+];
+var step = 0, startedAt = null, current = 'home';
 
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+function ls(k,v){ try{ if (v===undefined) return JSON.parse(localStorage.getItem(k)||'null'); if (v===null) localStorage.removeItem(k); else localStorage.setItem(k,JSON.stringify(v)); }catch(e){ return null; } }
+
+/* ---------- build option lists ---------- */
 function build(){
-  document.querySelectorAll('select[data-opts]').forEach(function(sel){
-    var h = sel.dataset.blank ? '<option value="">—</option>' : '<option value="" disabled selected>Select…</option>';
-    L[sel.dataset.opts].forEach(function(o){ h += '<option>'+esc(o)+'</option>'; });
-    sel.innerHTML = h;
-  });
-  document.querySelectorAll('[data-radio],[data-check]').forEach(function(box){
-    var radio = !!box.dataset.radio, name = box.dataset.radio || box.dataset.check;
-    var style = box.dataset.style || (box.classList.contains('seg') ? 'seg' : 'row');
-    box.innerHTML = L[box.dataset.opts].map(function(o){
-      var inp = '<input type="'+(radio?'radio':'checkbox')+'" name="'+name+'" value="'+esc(o)+'">';
-      return '<label class="'+(style==='pill'?'pill':style==='row'?'row':'')+'">'+inp+esc(o)+'</label>';
-    }).join('');
-  });
+  $('risksBox').innerHTML = RISKS.map(function(r){ return '<label class="chk"><input type="checkbox" name="risks" value="'+esc(r)+'">'+esc(r)+'</label>'; }).join('');
+  $('findBox').innerHTML = FINDINGS.map(function(r){ return '<label class="chk"><input type="checkbox" name="findings" value="'+esc(r)+'">'+esc(r)+'</label>'; }).join('');
+  $('mgmtBox').innerHTML = MGMT.map(function(r){ return '<label class="pill"><input type="checkbox" name="mgmt" value="'+esc(r)+'">'+esc(r)+'</label>'; }).join('');
+  $('catBox').innerHTML = CATS.map(function(c){ return '<label class="rowo"><input type="radio" name="category" value="'+esc(c[0])+'"><span style="display:flex;flex-direction:column"><span class="nm">'+esc(c[0])+'</span><span class="ds">'+esc(c[1])+'</span></span></label>'; }).join('');
 }
 
-function renderCats(keep){
-  var spec = val('specialty');
-  document.getElementById('catLbl').textContent = 'Procedure category' + (spec ? ' · ' + spec : '');
-  var list = document.getElementById('catList');
-  if (!spec){ list.innerHTML = '<div class="row" style="color:var(--muted)">Choose a specialty first</div>'; return; }
-  list.innerHTML = CATS[spec].map(function(c){
-    return '<label class="row"><input type="radio" name="category" value="'+esc(c)+'"'+(keep===c?' checked':'')+'>'+esc(c)+'</label>';
-  }).join('');
-}
-
-function val(name){
-  var els = document.getElementsByName(name);
-  if (!els.length) return '';
-  var t = els[0].type;
-  if (t === 'radio'){ for (var i=0;i<els.length;i++) if (els[i].checked) return els[i].value; return ''; }
-  if (t === 'checkbox' && els.length > 1 || (t==='checkbox' && name!=='confirm')){ var a=[]; for (var j=0;j<els.length;j++) if (els[j].checked) a.push(els[j].value); return a; }
-  if (t === 'checkbox') return els[0].checked;
-  return els[0].value.trim();
-}
-
+/* ---------- read / write form ---------- */
+function radio(n){ var e=document.querySelector('input[name="'+n+'"]:checked'); return e?e.value:''; }
+function checks(n){ return [].slice.call(document.querySelectorAll('input[name="'+n+'"]:checked')).map(function(e){return e.value;}); }
+function v(id){ return ($(id).value||'').trim(); }
 function collect(){
-  var d = {};
-  ['resident','dept','code','initials','age','sex','weight','height','asa','risks','ward','procDate','incision','specialty','category','procName','urgency','woundClass','implant','duration','abx','agent','surgeon','admDate','disDate','icu','readmit','readmDate','disposition','onset','depth','findings','organism','mgmt','notes','confirm'].forEach(function(k){ d[k] = val(k); });
-  d.startedAt = startedAt;
-  return d;
+  var s = settings()||{};
+  var still = $('stillAdmitted').checked;
+  return {
+    resident: s.resident||'', dept: DEPT, ward: DEPT, specialty: DEPT,
+    code: v('code'), initials: v('initials'), age: v('age'), sex: radio('sex'), weight: v('weight'), height: v('height'),
+    asa: radio('asa'), risks: checks('risks'),
+    procDate: v('procDate'), incision: v('incision'), category: radio('category'), procName: v('procName'),
+    urgency: radio('urgency'), woundClass: radio('woundClass'), implant: '', duration: v('duration'), abx: radio('abx'),
+    agent: v('agent'), surgeon: v('surgeon'),
+    admDate: v('admDate'), disDate: still ? '' : v('disDate'), stillAdmitted: still,
+    icu: $('icuSw').checked ? 'Yes' : 'No', readmit: $('readmitSw').checked ? 'Yes' : 'No', readmDate: $('readmitSw').checked ? v('readmDate') : '',
+    disposition: still ? 'Still admitted' : v('disposition'),
+    onset: v('onset'), depth: radio('depth'), findings: checks('findings'), organism: v('organism'), mgmt: checks('mgmt'), notes: v('notes'),
+    confirm: $('confirmBox').checked, startedAt: startedAt, step: step
+  };
 }
-
-function restore(d){
-  Object.keys(d).forEach(function(k){
-    if (k === 'category' || k === 'startedAt') return;
-    var els = document.getElementsByName(k);
-    for (var i=0;i<els.length;i++){
-      var e = els[i];
-      if (e.type === 'radio') e.checked = e.value === d[k];
-      else if (e.type === 'checkbox') e.checked = Array.isArray(d[k]) ? d[k].indexOf(e.value) >= 0 : !!d[k];
-      else e.value = d[k] || '';
-    }
-  });
+function fill(d){
+  clearForm();
+  ['code','initials','age','weight','height','procDate','incision','procName','duration','agent','surgeon','admDate','disDate','readmDate','disposition','onset','organism','notes'].forEach(function(k){ if (d[k]!=null && $(k)) $(k).value = d[k]; });
+  ['sex','asa','category','urgency','woundClass','abx','depth'].forEach(function(n){ var e=document.querySelector('input[name="'+n+'"][value="'+(d[n]||'').replace(/"/g,'\\"')+'"]'); if (e) e.checked=true; });
+  ['risks','findings','mgmt'].forEach(function(n){ (d[n]||[]).forEach(function(val){ var e=document.querySelector('input[name="'+n+'"][value="'+val.replace(/"/g,'\\"')+'"]'); if (e) e.checked=true; }); });
+  $('stillAdmitted').checked = !!d.stillAdmitted; $('icuSw').checked = d.icu==='Yes'; $('readmitSw').checked = d.readmit==='Yes';
+  if (d.stillAdmitted && d.disposition==='Still admitted') $('disposition').value='';
   startedAt = d.startedAt || null;
-  renderCats(d.category);
+}
+function clearForm(){
+  [].slice.call(document.querySelectorAll('#form input, #form select, #form textarea')).forEach(function(e){
+    if (e.type==='radio'||e.type==='checkbox') e.checked=false; else if (e.tagName==='SELECT') e.selectedIndex=0; else if (e.id!=='resident') e.value='';
+  });
+  $('confirmBox').checked=false; startedAt=null;
 }
 
-function days(a,b){ if(!a||!b) return null; return Math.round((new Date(b) - new Date(a))/86400000); }
-
+/* ---------- calculations ---------- */
+function days(a,b){ if(!a||!b) return null; return Math.round((new Date(b)-new Date(a))/86400000); }
 function update(){
-  var w = parseFloat(val('weight')), h = parseFloat(val('height'));
-  document.getElementById('bmi').textContent = (w>0 && h>0) ? (w/Math.pow(h/100,2)).toFixed(1)+' kg/m²' : '—';
-  var p = val('procDate'), a = val('admDate'), dis = val('disDate');
-  var l1 = days(a,p), l2 = days(p,dis), l3 = days(a,dis);
-  document.getElementById('los1').textContent = l1===null?'—':l1;
-  document.getElementById('los2').textContent = l2===null?'—':l2;
-  document.getElementById('los3').textContent = l3===null?'—':l3;
-  document.getElementById('readmBox').style.display = val('readmit')==='Yes' ? 'block' : 'none';
-  var pod = days(p, val('onset')), box = document.getElementById('podBox');
-  if (pod === null){ box.innerHTML = ''; }
-  else {
-    var win = val('implant')==='Yes' ? 90 : 30, inside = pod >= 0 && pod <= win;
-    box.innerHTML = '<div class="ok '+(inside?'':'bad')+'"><b>Post-op day '+pod+'.</b> '+(inside?'Within':'Outside')+' the '+win+'-day surveillance window.</div>';
-  }
+  var w=parseFloat(v('weight')), h=parseFloat(v('height'));
+  $('bmi').textContent = (w>0&&h>0) ? (w/Math.pow(h/100,2)).toFixed(1)+' kg/m²' : '— kg/m²';
+  $('procDate2').value = v('procDate');
+  var still = $('stillAdmitted').checked;
+  $('disDate').disabled = still; $('disposition').disabled = still;
+  var a=v('admDate'), p=v('procDate'), dis= still ? new Date().toISOString().slice(0,10) : v('disDate');
+  var l1=days(a,p), l2=days(p,dis), l3=days(a,dis);
+  $('los1').textContent = l1===null?'—':l1; $('los2').textContent = l2===null?'—':l2; $('los3').textContent = l3===null?'—':l3;
+  var tot = (l1||0)+(l2||0);
+  $('lb1').style.width = tot>0 ? (100*(l1||0)/tot)+'%' : '0'; $('lb2').style.width = tot>0 ? (100*(l2||0)/tot)+'%' : '0';
+  $('readmBox').style.display = $('readmitSw').checked ? 'block' : 'none';
+  var pod = days(p, v('onset')), chip=$('podChip');
+  if (pod===null) chip.innerHTML='';
+  else if (pod<=0) chip.innerHTML='<div class="chip bad"><b>Post-op day '+pod+'.</b>&nbsp;Onset is on or before the procedure date — please check the dates.</div>';
+  else chip.innerHTML='<div class="chip ok"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#084F4B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M20 6L9 17l-5-5"/></svg><span><b>Post-op day '+pod+'.</b> The surveillance window is set from the procedure performed.</span></div>';
 }
 
-function save(){
-  try { localStorage.setItem(DRAFT_KEY, JSON.stringify(collect())); document.getElementById('saved').textContent = 'Draft saved'; } catch(e){}
-}
-
-function missing(i){
-  var d = collect();
-  return REQ[i].filter(function(k){ var v=d[k]; return v===''||v===null||v===undefined||(Array.isArray(v)&&!v.length); });
-}
-
-function show(i){
-  step = i;
-  document.querySelectorAll('section.step').forEach(function(s,j){ s.classList.toggle('on', j===i); });
-  document.querySelectorAll('#bar div').forEach(function(b,j){ b.classList.toggle('on', j<=i); });
-  var t = document.querySelectorAll('section.step')[i].dataset.title;
-  document.getElementById('stepLbl').textContent = 'Step '+(i+1)+' of 5 · '+t;
-  document.getElementById('back').textContent = i===0 ? 'Clear' : 'Back';
-  document.getElementById('next').textContent = i===4 ? 'Submit report' : 'Next';
-  if (i===4) summary();
+/* ---------- navigation ---------- */
+function show(name){
+  current = name;
+  ['setup','home','reports','flow','review','done'].forEach(function(n){ $('s-'+n).classList.toggle('on', n===name); });
+  if (name==='home' || name==='reports') renderLists();
   window.scrollTo(0,0);
 }
+var BACK_X = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+var BACK_A = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg>';
+var NEXT_LBL = ['Next: Procedure','Next: Hospital stay','Next: Infection','Review report'];
+function openStep(i){
+  step = i;
+  [].slice.call(document.querySelectorAll('.step')).forEach(function(s,j){ s.classList.toggle('on', j===i); });
+  [].slice.call(document.querySelectorAll('#prog div')).forEach(function(b,j){ b.classList.toggle('on', j<=i); });
+  $('stepLbl').textContent = 'Step '+(i+1)+' of 4 · '+document.querySelectorAll('.step')[i].dataset.t;
+  $('flowBack').innerHTML = i===0 ? BACK_X : BACK_A;
+  $('flowBack').setAttribute('aria-label', i===0 ? 'Close and save draft' : 'Back');
+  $('btnBack').textContent = i===0 ? 'Cancel' : 'Back';
+  $('btnNext').innerHTML = NEXT_LBL[i] + ' <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>';
+  update(); show('flow'); save();
+}
+function back(){ if (step===0){ save(); show('home'); } else openStep(step-1); }
+function next(){
+  var d = collect(), miss = Object.keys(REQ[step]).filter(function(k){ var x=d[k]; return x===''||x==null||(Array.isArray(x)&&!x.length); });
+  if (miss.length){ alert('Please complete: '+miss.map(function(k){return REQ[step][k];}).join(', ')); return; }
+  if (step<3) openStep(step+1); else review();
+}
+function startNew(){
+  var s = settings(); if (!s || !s.code){ openSetup(true); return; }
+  clearForm(); ls(DRAFT_KEY,null); $('resident').value = s.resident||''; $('saved').textContent=''; openStep(0);
+}
+function continueDraft(){ var d=ls(DRAFT_KEY); if (!d){ startNew(); return; } fill(d); $('resident').value=(settings()||{}).resident||''; $('saved').textContent='Draft restored'; if (d.step===4) review(); else openStep(d.step||0); }
+function saveDraftAndHome(){ save(4); show('home'); }
 
-function go(dir){
-  if (dir < 0){
-    if (step === 0){ if (confirm('Clear this draft?')) newReport(); return; }
-    show(step-1); return;
-  }
-  var m = missing(step);
-  if (m.length){ alert('Please complete: ' + m.map(function(k){return NAMES[k]||k;}).join(', ')); return; }
-  if (step < 4){ show(step+1); return; }
-  submit();
+/* ---------- drafts ---------- */
+function hasContent(d){ return !!(d.code||d.initials||d.procName||d.onset||d.admDate); }
+function save(atStep){
+  var d = collect(); if (atStep!==undefined) d.step = atStep;
+  if (!hasContent(d)) return;
+  d.savedAt = new Date().toISOString(); ls(DRAFT_KEY, d); $('saved').textContent='Draft saved';
 }
 
-function summary(){
-  var d = collect(), b = document.getElementById('bmi').textContent;
+/* ---------- review ---------- */
+function review(){
+  var d = collect(), b = $('bmi').textContent;
+  var pod = days(d.procDate, d.onset);
+  $('revCode').textContent = (d.code||'—') + ' · draft';
+  $('revDepth').textContent = d.depth ? d.depth.split(' – ')[0] + ' SSI' : 'SSI';
+  $('revPod').textContent = (pod!==null ? 'Onset POD '+pod : '') + (d.category ? ' · '+d.category : '');
   function sec(title, i, rows){
-    return '<div class="sum"><h3>'+title+'<button type="button" onclick="show('+i+')">Edit</button></h3><dl>'+
-      rows.filter(function(r){return r[1]!==''&&r[1]!==null&&!(Array.isArray(r[1])&&!r[1].length);})
-      .map(function(r){ return '<dt>'+r[0]+'</dt><dd>'+esc(Array.isArray(r[1])?r[1].join(', '):r[1])+'</dd>'; }).join('')+'</dl></div>';
+    return '<section class="card sum"><div class="hd"><span class="cap">'+title+'</span><button type="button" onclick="openStep('+i+')">Edit</button></div><dl>'+
+      rows.filter(function(r){ return r[1]!==''&&r[1]!=null&&!(Array.isArray(r[1])&&!r[1].length); })
+      .map(function(r){ return '<dt>'+r[0]+'</dt><dd>'+esc(Array.isArray(r[1])?r[1].join(', '):r[1])+'</dd>'; }).join('')+'</dl></section>';
   }
-  document.getElementById('summary').innerHTML =
-    sec('1 · Patient',0,[['Case code',d.code],['Initials · age · sex',d.initials+' · '+d.age+' · '+d.sex],['BMI',b],['ASA',d.asa],['Risk factors',d.risks],['Ward',d.ward]]) +
-    sec('2 · Procedure',1,[['Date',d.procDate],['Specialty',d.specialty],['Category',d.category],['Procedure',d.procName],['Wound class',d.woundClass],['Implant',d.implant],['Prophylaxis',d.abx+(d.agent?' · '+d.agent:'')]]) +
-    sec('3 · Hospital stay',2,[['Admitted',d.admDate],['Discharged',d.disDate||'Still admitted'],['LOS pre · post · total',[document.getElementById('los1').textContent,document.getElementById('los2').textContent,document.getElementById('los3').textContent].join(' · ')],['Readmitted for SSI',d.readmit+(d.readmDate?' · '+d.readmDate:'')]]) +
-    sec('4 · Infection',3,[['Onset',d.onset],['Depth',d.depth.split(' – ')[0]],['Findings',d.findings],['Organism',d.organism],['Management',d.mgmt]]);
+  var losTxt = [$('los1').textContent,$('los2').textContent,$('los3').textContent].join(' · ')+' d';
+  $('summary').innerHTML =
+    sec('1 · Patient',0,[['Study case code',d.code],['Initials · age · sex',d.initials+' · '+d.age+' · '+(d.sex||'').charAt(0)],['BMI · ASA',b.replace(' kg/m²','')+' · '+d.asa],['Risk factors',d.risks]]) +
+    sec('2 · Procedure',1,[['Date',fmt(d.procDate)],['Category',d.category],['Procedure',d.procName],['Urgency',d.urgency],['Wound class',d.woundClass],['Duration',d.duration?d.duration+' min':''],['Prophylaxis',d.abx+(d.agent?' · '+d.agent:'')],['Surgeon',d.surgeon]]) +
+    sec('3 · Hospital stay',2,[['Admitted',fmt(d.admDate)],['Discharged',d.stillAdmitted?'Still admitted':fmt(d.disDate)],['LOS (pre · post · total)',losTxt],['ICU',d.icu],['Readmitted for SSI',d.readmit+(d.readmDate?' · '+fmt(d.readmDate):'')]]) +
+    sec('4 · Infection',3,[['Onset',fmt(d.onset)],['Depth',(d.depth||'').split(' – ')[0]],['Findings',d.findings],['Organism',d.organism],['Management',d.mgmt]]);
+  $('err').style.display='none';
+  step = 4; save(4); show('review');
 }
+function fmt(s){ if(!s) return ''; var p=s.split('-'); var m=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']; return (+p[2])+' '+m[+p[1]-1]+' '+p[0]; }
 
+/* ---------- submit ---------- */
+function newId(){ return 'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,8); }
 function submit(){
-  var d = collect(), err = document.getElementById('err');
-  err.style.display = 'none';
-  if (!d.confirm){ err.textContent = 'Please tick the confirmation box.'; err.style.display='block'; return; }
-  d.reportId = d.reportId || newId();
-  d.finishedAt = new Date().toISOString();
-  var btn = document.getElementById('next'); btn.disabled = true; btn.textContent = 'Submitting…';
-  send(d).then(function(r){
-    finish(d.code, 'Case <b>'+esc(d.code)+'</b> was saved to the SSI study sheet.');
+  var d = collect(), err=$('err'); err.style.display='none';
+  if (!d.confirm){ err.textContent='Please tick the confirmation box.'; err.style.display='block'; return; }
+  d.reportId = newId(); d.finishedAt = new Date().toISOString();
+  var btn=$('btnSubmit'); btn.disabled=true;
+  send(d).then(function(){
+    addHistory(d,'sent'); finish('Report submitted','Case <b>'+esc(d.code)+'</b> was saved to the SSI study sheet.');
   }).catch(function(e){
-    if (e && e.fatal){
-      err.textContent = 'Not submitted: ' + e.message; err.style.display = 'block';
-      btn.disabled = false; btn.textContent = 'Submit report'; return;
-    }
-    queue(d);
-    finish(d.code, 'No signal right now. Case <b>'+esc(d.code)+'</b> is saved on this phone and will be sent automatically when you are back online.', 'Saved on this phone');
+    btn.disabled=false;
+    if (e && e.fatal){ err.textContent='Not submitted: '+e.message; err.style.display='block'; return; }
+    queue(d); addHistory(d,'waiting');
+    finish('Saved on this phone','No signal right now. Case <b>'+esc(d.code)+'</b> will be sent automatically when you are back online.');
   });
 }
+function finish(title,msg){ ls(DRAFT_KEY,null); $('btnSubmit').disabled=false; $('doneTitle').textContent=title; $('doneMsg').innerHTML=msg; show('done'); }
 
-function finish(code, msg, title){
-  document.getElementById('doneTitle').textContent = title || 'Report submitted';
-  document.getElementById('saved').textContent = '';
-  try { localStorage.removeItem(DRAFT_KEY); } catch(e){}
-  document.querySelectorAll('section.step').forEach(function(s){ s.classList.remove('on'); });
-  document.getElementById('footer').style.display = 'none';
-  document.getElementById('doneMsg').innerHTML = msg;
-  document.getElementById('done').style.display = 'flex';
-  var btn = document.getElementById('next'); btn.disabled = false; btn.textContent = 'Submit report';
-  renderOutbox();
-}
-
-/* ---------- server ---------- */
 function send(d){
-  var s = settings();
-  if (!API_URL || API_URL.indexOf('PASTE_') === 0) return Promise.reject({fatal:true, message:'App not connected yet: the investigator must set API_URL in index.html.'});
+  var s = settings()||{};
   var body = JSON.parse(JSON.stringify(d)); body.accessCode = s.code;
   // field names used by the "SSI app" Apps Script backend (submitSSIReport / buildResponseMap_)
   var ALIAS = { code:'studyCaseCode', resident:'reporterName', dept:'reporterDept', initials:'patientInitials',
@@ -405,7 +540,6 @@ function send(d){
   return fetch(API_URL, { method:'POST', body: JSON.stringify(body), redirect:'follow' })
     .then(function(res){ return res.json(); }, function(){ throw {fatal:false, message:'offline'}; })
     .then(function(r){
-      // accepts both reply styles: {ok:true} and {status:"success"}
       var good = r.ok === true || /^(success|ok)$/i.test(String(r.status || r.result || ''));
       if (!good) throw {fatal:true, message: r.error || r.message || 'Server error', codeProblem: /access code/i.test(String(r.error || r.message || ''))};
       return r;
@@ -413,94 +547,88 @@ function send(d){
 }
 
 /* ---------- offline outbox ---------- */
-function outbox(){ try { return JSON.parse(localStorage.getItem(OUTBOX_KEY) || '[]'); } catch(e){ return []; } }
-function setOutbox(a){ try { localStorage.setItem(OUTBOX_KEY, JSON.stringify(a)); } catch(e){} }
-function queue(d){ var a = outbox(); a.push(d); setOutbox(a); }
-var flushing = false;
+function outbox(){ return ls(OUTBOX_KEY)||[]; }
+function queue(d){ var a=outbox(); a.push(d); ls(OUTBOX_KEY,a); }
+var flushing=false;
 function flush(){
   if (flushing || !navigator.onLine) return;
-  var a = outbox(); if (!a.length) return;
-  flushing = true;
-  var item = a[0];
+  var a=outbox(); if (!a.length){ renderOutbox(); return; }
+  flushing=true; var item=a[0];
   send(item).then(function(){
-    setOutbox(outbox().filter(function(x){ return x.reportId !== item.reportId; }));
-    flushing = false; renderOutbox(); flush();
-  }).catch(function(e){
-    flushing = false; renderOutbox(e && e.fatal ? e.message : '');
-  });
+    ls(OUTBOX_KEY, outbox().filter(function(x){ return x.reportId!==item.reportId; }));
+    setHistStatus(item.reportId,'sent'); flushing=false; renderOutbox(); if (current==='home'||current==='reports') renderLists(); flush();
+  }).catch(function(e){ flushing=false; renderOutbox(e&&e.fatal?e.message:''); });
 }
 function renderOutbox(problem){
-  var n = outbox().length, b = document.getElementById('outboxBanner');
-  if (!n){ b.style.display = 'none'; return; }
-  b.style.display = 'block';
-  b.innerHTML = n + (n===1?' report is':' reports are') + ' waiting to be sent' + (problem ? ' — ' + esc(problem) : ' (no signal)') + '.<button type="button" onclick="flush()">Send now</button>';
+  var n=outbox().length;
+  ['outboxBanner','outboxBanner2'].forEach(function(id){
+    var b=$(id); if(!n){ b.style.display='none'; return; }
+    b.style.display='block';
+    b.innerHTML = n+(n===1?' report is':' reports are')+' waiting to be sent'+(problem?' — '+esc(problem):' (no signal)')+'.<button type="button" onclick="flush()">Send now</button>';
+  });
 }
-function newId(){ return 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+
+/* ---------- history on this phone ---------- */
+function hist(){ return ls(HIST_KEY)||[]; }
+function addHistory(d,status){ var h=hist(); h.unshift({id:d.reportId,code:d.code,proc:d.procName,cat:d.category,depth:(d.depth||'').split(' – ')[0],pod:days(d.procDate,d.onset),at:d.finishedAt,status:status}); ls(HIST_KEY,h.slice(0,100)); }
+function setHistStatus(id,st){ var h=hist(); h.forEach(function(x){ if(x.id===id) x.status=st; }); ls(HIST_KEY,h); }
+function itemHtml(x){
+  var cls = x.status==='sent'?'st-sent':x.status==='waiting'?'st-wait':'st-draft';
+  var lab = x.status==='sent'?'Submitted':x.status==='waiting'?'Waiting':'Draft';
+  return '<div class="item"><div class="t"><span class="mono" style="font-size:12px;color:var(--muted)">'+esc(x.code||'—')+'</span><span style="font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(x.proc||'Untitled')+'</span><span style="font-size:13px;color:var(--muted)">'+esc([x.cat,x.depth,(x.pod!=null?'POD '+x.pod:'')].filter(Boolean).join(' · '))+'</span></div><span class="pillst '+cls+'">'+lab+'</span></div>';
+}
+function renderLists(){
+  var s=settings()||{}, h=hist(), d=ls(DRAFT_KEY);
+  var hr=new Date().getHours(); $('greet').textContent = hr<12?'Good morning,':hr<18?'Good afternoon,':'Good evening,';
+  $('homeName').textContent = s.resident ? s.resident : 'Doctor';
+  $('homeRole').textContent = 'Resident · Orthopedics' + (s.year ? ' · '+s.year : '');
+  var now=new Date(), ym=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
+  $('tSent').textContent = h.filter(function(x){ return x.status==='sent' && (x.at||'').slice(0,7)===ym; }).length;
+  $('tDraft').textContent = d && hasContent(d) ? 1 : 0;
+  $('tWait').textContent = outbox().length;
+  var dc=$('draftCard');
+  if (d && hasContent(d)){ dc.style.display='flex'; $('draftInfo').textContent = [d.procName||d.code||'Untitled', d.step===4?'Ready to review':'Step '+((d.step||0)+1)+' of 4', d.savedAt?'saved '+ago(d.savedAt):''].filter(Boolean).join(' · '); }
+  else dc.style.display='none';
+  var draftItem = d && hasContent(d) ? [{code:d.code,proc:d.procName,cat:d.category,depth:(d.depth||'').split(' – ')[0],pod:days(d.procDate,d.onset),status:'draft'}] : [];
+  var list = draftItem.concat(h);
+  $('recentList').innerHTML = list.length ? list.slice(0,3).map(itemHtml).join('') : '<div class="empty">No reports yet. Tap <b>New SSI report</b> to start.</div>';
+  $('allList').innerHTML = list.length ? list.map(itemHtml).join('') : '<div class="empty">No reports sent from this phone yet.</div>';
+  renderOutbox();
+}
+function ago(iso){ var m=Math.round((Date.now()-new Date(iso))/60000); if(m<1) return 'just now'; if(m<60) return m+' min ago'; var hh=Math.round(m/60); if(hh<24) return hh+' h ago'; return Math.round(hh/24)+' d ago'; }
 
 /* ---------- settings ---------- */
-function settings(){ try { return JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}'); } catch(e){ return {}; } }
+function settings(){ return ls(SETTINGS_KEY); }
 function openSetup(first){
-  var s = settings();
-  document.getElementById('setResident').value = s.resident || '';
-  document.getElementById('setDept').value = s.dept || '';
-  document.getElementById('setCode').value = s.code || '';
-  document.getElementById('setCancel').style.display = first ? 'none' : 'block';
-  document.getElementById('setErr').style.display = 'none';
-  document.body.classList.add('setup-on');
+  var s=settings()||{};
+  $('setResident').value=s.resident||''; $('setYear').value=s.year||''; $('setCode').value=s.code||'';
+  $('setCancel').style.display = first||!s.code ? 'none' : 'flex'; $('setErr').style.display='none';
+  show('setup');
 }
-function closeSetup(){ document.body.classList.remove('setup-on'); }
 function saveSetup(){
-  var s = { resident: document.getElementById('setResident').value.trim(), dept: document.getElementById('setDept').value, code: document.getElementById('setCode').value.trim() };
-  var e = document.getElementById('setErr'), btn = document.getElementById('setSave');
-  e.style.display = 'none';
-  if (!s.resident || !s.dept || !s.code){ e.textContent = 'Please fill in all three.'; e.style.display = 'block'; return; }
-  function done(){ try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(s)); } catch(x){} applySettings(); closeSetup(); btn.disabled=false; btn.textContent='Save and start'; flush(); }
-  if (!navigator.onLine){ done(); return; }   // check the code later when online
-  btn.disabled = true; btn.textContent = 'Checking code…';
-  var prev = settings(); try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(s)); } catch(x){}
+  var s={ resident:v('setResident'), year:$('setYear').value, code:v('setCode') };
+  var e=$('setErr'), btn=$('setSave'); e.style.display='none';
+  if (!s.resident || !s.code){ e.textContent='Please enter your name and the study access code.'; e.style.display='block'; return; }
+  var prev=settings();
+  function done(){ ls(SETTINGS_KEY,s); btn.disabled=false; btn.textContent='Save and start'; show('home'); flush(); }
+  if (!navigator.onLine){ done(); return; }
+  btn.disabled=true; btn.textContent='Checking code…'; ls(SETTINGS_KEY,s);
   send({ ping:true, dryRun:true, code:'CODE-CHECK' }).then(done).catch(function(err){
-    if (err && (!err.fatal || !err.codeProblem)){ done(); return; }   // offline, or code accepted
-    try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(prev)); } catch(x){}
-    e.textContent = err && err.message ? err.message : 'Could not check the code.'; e.style.display = 'block';
-    btn.disabled = false; btn.textContent = 'Save and start';
+    if (err && (!err.fatal || !err.codeProblem)){ done(); return; }
+    ls(SETTINGS_KEY, prev); e.textContent = err && err.message ? err.message : 'Could not check the code.'; e.style.display='block';
+    btn.disabled=false; btn.textContent='Save and start';
   });
 }
-function applySettings(){
-  var s = settings();
-  var r = document.getElementById('resident'), dp = document.getElementById('dept');
-  if (s.resident && !r.value) r.value = s.resident;
-  if (s.dept && !dp.value) dp.value = s.dept;
-}
 
-function newReport(){
-  try { localStorage.removeItem(DRAFT_KEY); } catch(e){}
-  document.querySelectorAll('input,select,textarea').forEach(function(e){
-    if (e.type==='radio'||e.type==='checkbox') e.checked=false; else if (e.tagName==='SELECT') e.selectedIndex=0; else e.value='';
-  });
-  startedAt = null; renderCats(); applySettings();
-  document.getElementById('done').style.display='none';
-  document.getElementById('footer').style.display='block';
-  document.getElementById('saved').textContent='';
-  update(); show(0);
-}
-
+/* ---------- start ---------- */
 build();
-try { var dr = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); if (dr) { restore(dr); document.getElementById('saved').textContent = 'Draft restored'; } else renderCats(); } catch(e){ renderCats(); }
-update(); applySettings();
-if (!settings().code) openSetup(true);
-renderOutbox(); flush();
+$('form').addEventListener('input', function(){ if(!startedAt) startedAt=new Date().toISOString(); update(); save(); });
+$('form').addEventListener('change', function(){ if(!startedAt) startedAt=new Date().toISOString(); update(); save(); });
 window.addEventListener('online', flush);
 setInterval(flush, 60000);
-if ('serviceWorker' in navigator) { window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js'); }); }
-document.getElementById('main').addEventListener('change', function(e){
-  if (!startedAt) startedAt = new Date().toISOString();
-  if (e.target.name === 'specialty') renderCats();
-  update(); save();
-});
-document.getElementById('main').addEventListener('input', function(){
-  if (!startedAt) startedAt = new Date().toISOString();
-  update(); save();
-});
+if ((settings()||{}).code) show('home'); else openSetup(true);
+flush();
+if ('serviceWorker' in navigator){ window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js'); }); }
 </script>
 </body>
 </html>
