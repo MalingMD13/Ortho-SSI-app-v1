@@ -394,7 +394,14 @@ function finish(code, msg, title){
 function send(d){
   var s = settings();
   if (!API_URL || API_URL.indexOf('PASTE_') === 0) return Promise.reject({fatal:true, message:'App not connected yet: the investigator must set API_URL in index.html.'});
-  var body = JSON.parse(JSON.stringify(d)); body.accessCode = s.code; body.access_code = s.code;
+  var body = JSON.parse(JSON.stringify(d)); body.accessCode = s.code;
+  // field names used by the "SSI app" Apps Script backend (submitSSIReport / buildResponseMap_)
+  var ALIAS = { code:'studyCaseCode', resident:'reporterName', dept:'reporterDept', initials:'patientInitials',
+    risks:'riskFactors', incision:'incisionTime', procName:'procedurePerformed', abx:'prophylaxisTiming',
+    agent:'prophylacticAgent', surgeon:'primarySurgeon', icu:'icuAdmission', readmit:'readmitted',
+    readmDate:'readmissionDate', disposition:'dischargeDisposition', onset:'onsetDate', mgmt:'management',
+    notes:'clinicalNotes', confirm:'confirmed', category:'procedureCategory' };
+  Object.keys(ALIAS).forEach(function(k){ if (body[k] !== undefined) body[ALIAS[k]] = body[k]; });
   return fetch(API_URL, { method:'POST', body: JSON.stringify(body), redirect:'follow' })
     .then(function(res){ return res.json(); }, function(){ throw {fatal:false, message:'offline'}; })
     .then(function(r){
@@ -451,7 +458,7 @@ function saveSetup(){
   if (!navigator.onLine){ done(); return; }   // check the code later when online
   btn.disabled = true; btn.textContent = 'Checking code…';
   var prev = settings(); try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(s)); } catch(x){}
-  send({ ping:true }).then(done).catch(function(err){
+  send({ ping:true, dryRun:true, code:'CODE-CHECK' }).then(done).catch(function(err){
     if (err && (!err.fatal || !err.codeProblem)){ done(); return; }   // offline, or code accepted
     try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(prev)); } catch(x){}
     e.textContent = err && err.message ? err.message : 'Could not check the code.'; e.style.display = 'block';
