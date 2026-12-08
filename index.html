@@ -162,6 +162,19 @@ textarea.inp{padding:12px 14px;min-height:88px;resize:vertical}
       <span style="font-size:13px;color:var(--muted)" id="homeRole">Orthopedics</span>
     </div>
     <div class="banner" id="outboxBanner"></div>
+    <section style="display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="cap">Wound follow-up · today</span><button type="button" class="linkbtn" style="width:auto;min-height:32px;font-size:14px" onclick="openEnroll()">+ Enroll patient</button></div>
+      <div class="tiles">
+        <div class="card tile"><b id="fDue" style="color:var(--teal)">0</b><span>Checks due</span></div>
+        <div class="card tile"><b id="fRev" style="color:var(--warn)">0</b><span>Senior review</span></div>
+        <div class="card tile"><b id="fAct">0</b><span>Active patients</span></div>
+      </div>
+      <button class="alertcard" id="fRevCard" type="button" onclick="openQueue()" style="display:none;width:100%;text-align:left;cursor:pointer;font:inherit;color:inherit">
+        <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z"/><path d="M12 8v5M12 16.5v.01"/></svg></div>
+        <div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:16px;font-weight:800">Senior review needed</span><span style="font-size:13px;color:#6B2A0A" id="fRevTxt"></span></div>
+      </button>
+      <div class="card" id="dueList"></div>
+    </section>
     <div class="hero">
       <div style="display:flex;flex-direction:column;gap:6px">
         <span style="font-size:19px;font-weight:700;color:#fff">Report a surgical site infection</span>
@@ -187,12 +200,7 @@ textarea.inp{padding:12px 14px;min-height:88px;resize:vertical}
       <div class="card" id="recentList"></div>
     </section>
   </main>
-  <nav class="tabs"><div class="in">
-    <button type="button" class="on" onclick="show('home')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg>Home</button>
-    <button type="button" onclick="show('reports')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Reports</button>
-    <button type="button" onclick="startNew()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>New</button>
-    <button type="button" onclick="openSetup()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Profile</button>
-  </div></nav>
+  <nav class="tabs" data-tab="home"></nav>
 </section>
 
 <!-- ============ REPORTS ============ -->
@@ -202,12 +210,7 @@ textarea.inp{padding:12px 14px;min-height:88px;resize:vertical}
     <span style="font-size:13px;color:var(--muted);line-height:1.45">Reports sent from this phone. The full study data is in the investigator's sheet.</span>
   </header>
   <main class="scroll" style="padding-top:8px"><div class="banner" id="outboxBanner2"></div><div class="card" id="allList"></div></main>
-  <nav class="tabs"><div class="in">
-    <button type="button" onclick="show('home')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg>Home</button>
-    <button type="button" class="on" onclick="show('reports')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Reports</button>
-    <button type="button" onclick="startNew()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>New</button>
-    <button type="button" onclick="openSetup()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Profile</button>
-  </div></nav>
+  <nav class="tabs" data-tab="reports"></nav>
 </section>
 
 <!-- ============ REPORT FLOW ============ -->
@@ -260,6 +263,7 @@ textarea.inp{padding:12px 14px;min-height:88px;resize:vertical}
         <label><input type="radio" name="woundClass" value="III – Contaminated">III Cont.</label>
         <label><input type="radio" name="woundClass" value="IV – Dirty / infected">IV Dirty</label></div>
         <div class="hint">Open fractures are class III; old open or infected wounds class IV.</div></div>
+      <div><span class="lbl req">Implant placed</span><div class="seg" role="radiogroup" aria-label="Implant"><label><input type="radio" name="implant" value="Yes">Yes</label><label><input type="radio" name="implant" value="No">No</label></div><div class="hint">Implant procedures are followed for 90 days (CDC/NHSN).</div></div>
       <div><label class="lbl" for="duration">Operative duration (min)</label><input class="inp" id="duration" name="duration" type="number" inputmode="numeric" placeholder="0"></div>
       <div><span class="lbl req">Antibiotic prophylaxis ≤ 60 min before incision</span><div class="seg" role="radiogroup" aria-label="Prophylaxis timing">
         <label><input type="radio" name="abx" value="Yes">Yes</label><label><input type="radio" name="abx" value="No">No</label><label><input type="radio" name="abx" value="Unknown">Unknown</label></div></div>
@@ -302,6 +306,8 @@ textarea.inp{padding:12px 14px;min-height:88px;resize:vertical}
 
     <!-- STEP 4 -->
     <div class="step" data-t="Infection details">
+      <div><span class="lbl req">SSI status</span><div class="seg" role="radiogroup" aria-label="SSI status"><label><input type="radio" name="ssiStatus" value="Suspected">Suspected</label><label><input type="radio" name="ssiStatus" value="Confirmed">Confirmed</label></div><div class="hint">Confirmed = meets CDC/NHSN or FRI criteria after examination.</div></div>
+      <div><span class="lbl req">How it was found</span><div class="seg" role="radiogroup" aria-label="How found"><label><input type="radio" name="foundBy" value="App follow-up">App check</label><label><input type="radio" name="foundBy" value="Ward rounds">Rounds</label><label><input type="radio" name="foundBy" value="Readmission">Readmit</label><label><input type="radio" name="foundBy" value="Other">Other</label></div></div>
       <div><label class="lbl req" for="onset">Date of SSI onset</label><input class="inp" id="onset" name="onset" type="date"><div id="podChip"></div></div>
       <fieldset style="border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:10px"><legend class="lbl req">Depth of infection (CDC / NHSN)</legend>
         <label class="depth"><input type="radio" name="depth" value="Superficial incisional – skin and subcutaneous tissue"><span><b>Superficial incisional</b><span>Skin and subcutaneous tissue of the incision only</span></span></label>
@@ -336,8 +342,9 @@ textarea.inp{padding:12px 14px;min-height:88px;resize:vertical}
     <div class="err" id="err"></div>
   </main>
   <footer class="foot"><div class="in" style="flex-direction:column;gap:8px">
-    <button class="btn pri" type="button" id="btnSubmit" onclick="submit()" style="flex:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg>Submit to Infection Control</button>
+    <button class="btn pri" type="button" id="btnSubmit" onclick="submit()" style="flex:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg>Submit to study sheet</button>
     <button class="linkbtn" type="button" onclick="saveDraftAndHome()">Save as draft</button>
+    <span class="hint" style="text-align:center;margin-top:0">Report the SSI to the Infection Prevention and Control Committee as usual. This app does not replace that report.</span>
   </div></footer>
 </section>
 
@@ -348,6 +355,191 @@ textarea.inp{padding:12px 14px;min-height:88px;resize:vertical}
   <p id="doneMsg" style="margin:0;color:var(--muted);line-height:1.5"></p>
   <button class="btn pri" type="button" style="flex:none;width:100%" onclick="show('home')">Back to home</button>
   <button class="linkbtn" type="button" onclick="startNew()">New report</button>
+</section>
+
+
+<!-- ================================================================
+     WOUND FOLLOW-UP MODULE (feasibility study: Objectives 1-4)
+     Screens: patients list, enroll / not-enrolled log, patient detail,
+     wound check, senior review queue, senior review.
+     ================================================================ -->
+
+<!-- ============ PATIENTS ============ -->
+<section class="screen" id="s-patients">
+  <header style="padding:20px 20px 8px;display:flex;flex-direction:column;gap:14px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+      <span style="font-size:24px;font-weight:800;letter-spacing:-.02em">Follow-up patients</span>
+      <button class="btn pri" type="button" style="flex:none;min-height:44px;padding:0 16px;font-size:14px" onclick="openEnroll()">+ Enroll</button>
+    </div>
+    <div class="tiles" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+      <div class="card tile"><b id="kEnr">0</b><span>Enrolled</span></div>
+      <div class="card tile"><b id="kNot">0</b><span>Not enrolled</span></div>
+      <div class="card tile"><b id="kUtil">—</b><span>Utilization</span></div>
+      <div class="card tile"><b id="kComp">—</b><span>Compliance</span></div>
+    </div>
+    <div class="seg" role="radiogroup" aria-label="Filter">
+      <label><input type="radio" name="patFilter" value="active" checked onchange="renderPatients()">Active</label>
+      <label><input type="radio" name="patFilter" value="closed" onchange="renderPatients()">Completed</label>
+      <label><input type="radio" name="patFilter" value="all" onchange="renderPatients()">All</label>
+    </div>
+  </header>
+  <main class="scroll" style="padding-top:8px">
+    <div style="display:flex;gap:8px">
+      <input class="inp" id="patSearch" type="search" placeholder="Search study code, initials or procedure" oninput="renderPatients()" autocapitalize="characters" style="flex:1">
+      <button class="iconbtn" type="button" aria-label="Refresh from study sheet" onclick="refreshNow()" style="width:48px;height:48px;border-radius:10px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 11-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button>
+    </div>
+    <span class="hint" id="syncStamp" style="margin-top:-12px"></span>
+    <div class="banner" id="syncBanner"></div>
+    <div class="card" id="patList"></div>
+    <span class="hint">Counts are from patients on this phone plus any synced from the study sheet. The study sheet is the official record.</span>
+  </main>
+  <nav class="tabs" data-tab="patients"></nav>
+</section>
+
+<!-- ============ ENROLL / SCREENING LOG ============ -->
+<section class="screen" id="s-enroll">
+  <header class="flow-h" style="flex-direction:row;align-items:center;gap:4px">
+    <button class="ghost" type="button" aria-label="Back" onclick="show('patients')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <div class="ttl" style="display:flex;flex-direction:column;flex-grow:1"><b style="font-size:17px">Eligible patient</b><span style="font-size:12px;color:var(--muted)">Enroll before discharge, or log why not</span></div>
+  </header>
+  <main class="body" id="enrollForm">
+    <div class="seg" role="radiogroup" aria-label="Enrollment">
+      <label><input type="radio" name="e_mode" value="enroll" checked onchange="enrollMode()">Enroll</label>
+      <label><input type="radio" name="e_mode" value="not" onchange="enrollMode()">Not enrolled</label>
+    </div>
+    <div class="note"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1D4E6B" stroke-width="2" stroke-linecap="round" style="flex-shrink:0;margin-top:1px"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg><span>Study case code and initials only. Keep the patient's name and phone number in the study contact logbook, not in this app.</span></div>
+
+    <div class="g32">
+      <div><label class="lbl req" for="e_procDate">Procedure date</label><input class="inp" id="e_procDate" type="date"></div>
+      <div><label class="lbl req" for="e_category">Category</label><select class="inp" id="e_category"></select></div>
+    </div>
+
+    <div id="e_enrollPart" style="display:flex;flex-direction:column;gap:18px">
+      <div class="g2">
+        <div><label class="lbl req" for="e_code">Study case code</label><input class="inp" id="e_code" autocapitalize="characters" placeholder="e.g. SSI-001"></div>
+        <div><label class="lbl req" for="e_initials">Patient initials</label><input class="inp" id="e_initials" autocapitalize="characters" placeholder="J.D.C."></div>
+      </div>
+      <div class="g2">
+        <div><label class="lbl req" for="e_age">Age (years)</label><input class="inp" id="e_age" type="number" inputmode="numeric" min="0" max="120" oninput="enrollMode()"></div>
+        <div><span class="lbl req">Sex</span><div class="seg"><label><input type="radio" name="e_sex" value="Male">Male</label><label><input type="radio" name="e_sex" value="Female">Female</label></div></div>
+      </div>
+      <div><label class="lbl req" for="e_procName">Procedure performed</label><input class="inp" id="e_procName" placeholder="e.g. ORIF distal radius, left"></div>
+      <div><span class="lbl req">Implant placed (90-day NHSN surveillance)</span><div class="seg"><label><input type="radio" name="e_implant" value="Yes">Yes</label><label><input type="radio" name="e_implant" value="No">No</label></div>
+        <div class="hint">Yes adds a POD 90 final check (plates, screws, nails, prostheses, spinal instrumentation).</div></div>
+      <div><span class="lbl req">Open fracture</span><div class="seg">
+        <label><input type="radio" name="e_open" value="No">No</label><label><input type="radio" name="e_open" value="Gustilo I">I</label><label><input type="radio" name="e_open" value="Gustilo II">II</label><label><input type="radio" name="e_open" value="Gustilo IIIA">IIIA</label><label><input type="radio" name="e_open" value="Gustilo IIIB">IIIB</label><label><input type="radio" name="e_open" value="Gustilo IIIC">IIIC</label></div></div>
+      <div><label class="lbl" for="e_duration">Operative duration (min)</label><input class="inp" id="e_duration" type="number" inputmode="numeric"></div>
+      <div class="card" style="padding:4px 16px;display:flex;flex-direction:column">
+        <label class="tog">Diabetes mellitus<input type="checkbox" role="switch" id="e_dm"></label>
+        <label class="tog" style="border-top:1px solid var(--hair)">Current smoker<input type="checkbox" role="switch" id="e_smoke"></label>
+      </div>
+      <div><label class="lbl" for="e_disDate">Discharge date <span class="sub">· leave blank if still admitted</span></label><input class="inp" id="e_disDate" type="date"></div>
+      <div><span class="lbl req">Preferred follow-up after discharge</span><div class="seg"><label><input type="radio" name="e_contact" value="Phone call">Phone call</label><label><input type="radio" name="e_contact" value="Text">Text</label><label><input type="radio" name="e_contact" value="Clinic visit">Clinic</label></div></div>
+      <div class="card chkcard">
+        <label class="chk"><input type="checkbox" id="e_consent">Written informed consent obtained</label>
+        <label class="chk" id="e_assentRow" style="display:none"><input type="checkbox" id="e_assent">Assent obtained (age 7–17)</label>
+      </div>
+    </div>
+
+    <div id="e_notPart" style="display:none;flex-direction:column;gap:18px">
+      <fieldset style="border:0;margin:0;padding:0"><legend class="lbl req">Reason not enrolled</legend>
+        <div class="card rows" id="e_reasonBox"></div></fieldset>
+      <div><label class="lbl" for="e_notes">Notes</label><input class="inp" id="e_notes"></div>
+    </div>
+    <div class="err" id="e_err"></div>
+  </main>
+  <footer class="foot"><div class="in">
+    <button class="btn" type="button" onclick="show('patients')">Cancel</button>
+    <button class="btn pri" type="button" onclick="saveEnroll()">Save</button>
+  </div></footer>
+</section>
+
+<!-- ============ PATIENT DETAIL ============ -->
+<section class="screen" id="s-patient">
+  <header class="flow-h" style="flex-direction:row;align-items:center;gap:4px">
+    <button class="ghost" type="button" aria-label="Back" onclick="show('patients')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <div class="ttl" style="display:flex;flex-direction:column;flex-grow:1"><b style="font-size:17px" id="pdTitle">Patient</b><span class="mono" style="font-size:12px;color:var(--muted)" id="pdSub"></span></div>
+  </header>
+  <main class="body" style="gap:14px">
+    <div id="pdBody" style="display:flex;flex-direction:column;gap:14px"></div>
+    <div class="card" style="padding:14px 16px;display:flex;flex-direction:column;gap:10px">
+      <span class="cap">Follow-up status</span>
+      <select class="inp" id="pdStatus" onchange="setPatientStatus(this.value)">
+        <option value="active">Active</option>
+        <option value="completed">Completed</option>
+        <option value="withdrawn">Withdrew consent</option>
+        <option value="lost">Lost to follow-up</option>
+        <option value="died">Died</option>
+      </select>
+    </div>
+    <button class="btn" type="button" style="flex:none" onclick="openCheck(curPat,null)">Record an unscheduled wound check</button>
+    <button class="btn" type="button" style="flex:none;color:var(--warn)" onclick="startSSIFor(curPat,null)">File SSI report for this patient</button>
+  </main>
+</section>
+
+<!-- ============ WOUND CHECK ============ -->
+<section class="screen" id="s-check">
+  <header class="flow-h" style="flex-direction:row;align-items:center;gap:4px">
+    <button class="ghost" type="button" aria-label="Back" onclick="openPatient(curPat)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <div class="ttl" style="display:flex;flex-direction:column;flex-grow:1"><b style="font-size:17px">Wound check</b><span class="mono" style="font-size:12px;color:var(--muted)" id="cSub"></span></div>
+  </header>
+  <main class="body" id="checkForm">
+    <div class="g32">
+      <div><label class="lbl req" for="c_visit">Visit</label><select class="inp" id="c_visit" onchange="checkUpdate()"></select></div>
+      <div><label class="lbl req" for="c_date">Date</label><input class="inp" id="c_date" type="date" onchange="checkUpdate()"></div>
+    </div>
+    <div id="c_pod"></div>
+    <div><span class="lbl req">How</span><div class="seg"><label><input type="radio" name="c_mode" value="Ward">Ward</label><label><input type="radio" name="c_mode" value="Clinic">Clinic</label><label><input type="radio" name="c_mode" value="Phone call">Call</label><label><input type="radio" name="c_mode" value="Text">Text</label></div></div>
+    <div><span class="lbl req">Result</span><div class="seg"><label><input type="radio" name="c_reached" value="Assessed" onchange="checkUpdate()">Assessed</label><label><input type="radio" name="c_reached" value="Could not reach" onchange="checkUpdate()">Could not reach</label></div></div>
+    <div id="c_assessPart" style="display:flex;flex-direction:column;gap:18px">
+      <fieldset style="border:0;margin:0;padding:0"><legend class="lbl">Wound findings <span class="sub">· tick all present</span></legend>
+        <div class="card chkcard" id="c_symBox"></div></fieldset>
+      <label class="chk" style="padding:0 2px"><input type="checkbox" id="c_none" onchange="checkNone()">No wound problem found</label>
+      <div class="card" style="padding:4px 16px;display:flex;flex-direction:column">
+        <label class="tog">Wound photo received<input type="checkbox" role="switch" id="c_photo"></label>
+        <label class="tog" style="border-top:1px solid var(--hair)" id="c_chartRow">Chart, readmission and re-operation logs reviewed<input type="checkbox" role="switch" id="c_chart"></label>
+      </div>
+      <div class="hint" style="margin-top:-8px">Photos stay in the secure study channel. They are not stored in this app.</div>
+    </div>
+    <div><label class="lbl" for="c_notes">Notes</label><textarea class="inp" id="c_notes" placeholder="What the patient reported, what was seen"></textarea></div>
+    <div id="c_flag"></div>
+    <div class="err" id="c_err"></div>
+  </main>
+  <footer class="foot"><div class="in">
+    <button class="btn" type="button" onclick="openPatient(curPat)">Cancel</button>
+    <button class="btn pri" type="button" onclick="saveCheck()">Save check</button>
+  </div></footer>
+</section>
+
+<!-- ============ SENIOR REVIEW QUEUE ============ -->
+<section class="screen" id="s-queue">
+  <header class="flow-h" style="flex-direction:row;align-items:center;gap:4px">
+    <button class="ghost" type="button" aria-label="Back" onclick="show('home')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <div class="ttl" style="display:flex;flex-direction:column;flex-grow:1"><b style="font-size:17px">Senior review</b><span style="font-size:12px;color:var(--muted)">Flagged wound checks · target within 24 hours</span></div>
+  </header>
+  <main class="body"><div class="card" id="queueList"></div></main>
+</section>
+
+<!-- ============ SENIOR REVIEW ============ -->
+<section class="screen" id="s-sreview">
+  <header class="flow-h" style="flex-direction:row;align-items:center;gap:4px">
+    <button class="ghost" type="button" aria-label="Back" onclick="openQueue()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <div class="ttl" style="display:flex;flex-direction:column;flex-grow:1"><b style="font-size:17px">Review flagged check</b><span class="mono" style="font-size:12px;color:var(--muted)" id="rSub"></span></div>
+  </header>
+  <main class="body" style="gap:14px">
+    <div id="rBody" style="display:flex;flex-direction:column;gap:14px"></div>
+    <fieldset style="border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:10px"><legend class="lbl req">Decision</legend>
+      <label class="depth"><input type="radio" name="r_dec" value="No SSI"><span><b>No SSI</b><span>Continue scheduled follow-up</span></span></label>
+      <label class="depth"><input type="radio" name="r_dec" value="Suspected SSI"><span><b>Suspected SSI</b><span>Patient called in for examination; decide after the exam</span></span></label>
+      <label class="depth"><input type="radio" name="r_dec" value="Confirmed SSI"><span><b>Confirmed SSI</b><span>Meets CDC/NHSN or FRI criteria — opens the SSI report</span></span></label>
+    </fieldset>
+    <div><label class="lbl" for="r_notes">Notes</label><textarea class="inp" id="r_notes" placeholder="Exam findings, cultures, plan"></textarea></div>
+    <div class="err" id="r_err"></div>
+  </main>
+  <footer class="foot"><div class="in">
+    <button class="btn" type="button" onclick="openQueue()">Cancel</button>
+    <button class="btn pri" type="button" onclick="saveReview()">Save decision</button>
+  </div></footer>
 </section>
 
 <script>
@@ -369,9 +561,9 @@ var FINDINGS = ['Purulent drainage','Organism identified (culture)','Pain or ten
 var MGMT = ['IV antibiotics','Oral antibiotics','I&D / debridement','Re-operation / washout','Implant retained','Implant removed','VAC therapy'];
 var REQ = [
   {code:'Study case code',initials:'Patient initials',age:'Age',sex:'Sex',asa:'ASA class'},
-  {procDate:'Procedure date',category:'Procedure category',procName:'Procedure performed',urgency:'Urgency',woundClass:'Wound class',abx:'Antibiotic prophylaxis'},
+  {procDate:'Procedure date',category:'Procedure category',procName:'Procedure performed',urgency:'Urgency',woundClass:'Wound class',implant:'Implant placed',abx:'Antibiotic prophylaxis'},
   {admDate:'Admission date'},
-  {onset:'Date of SSI onset',depth:'Depth of infection'}
+  {ssiStatus:'SSI status',foundBy:'How it was found',onset:'Date of SSI onset',depth:'Depth of infection'}
 ];
 var step = 0, startedAt = null, current = 'home';
 
@@ -399,19 +591,19 @@ function collect(){
     code: v('code'), initials: v('initials'), age: v('age'), sex: radio('sex'), weight: v('weight'), height: v('height'),
     asa: radio('asa'), risks: checks('risks'),
     procDate: v('procDate'), incision: v('incision'), category: radio('category'), procName: v('procName'),
-    urgency: radio('urgency'), woundClass: radio('woundClass'), implant: '', duration: v('duration'), abx: radio('abx'),
+    urgency: radio('urgency'), woundClass: radio('woundClass'), implant: radio('implant'), ssiStatus: radio('ssiStatus'), foundBy: radio('foundBy'), duration: v('duration'), abx: radio('abx'),
     agent: v('agent'), surgeon: v('surgeon'),
     admDate: v('admDate'), disDate: still ? '' : v('disDate'), stillAdmitted: still,
     icu: $('icuSw').checked ? 'Yes' : 'No', readmit: $('readmitSw').checked ? 'Yes' : 'No', readmDate: $('readmitSw').checked ? v('readmDate') : '',
     disposition: still ? 'Still admitted' : v('disposition'),
-    onset: v('onset'), depth: radio('depth'), findings: checks('findings'), organism: v('organism'), mgmt: checks('mgmt'), notes: v('notes'),
+    onset: v('onset'), detected: detectedWhen(v('onset'), still ? '' : v('disDate'), still), depth: radio('depth'), findings: checks('findings'), organism: v('organism'), mgmt: checks('mgmt'), notes: v('notes'),
     confirm: $('confirmBox').checked, startedAt: startedAt, step: step
   };
 }
 function fill(d){
   clearForm();
   ['code','initials','age','weight','height','procDate','incision','procName','duration','agent','surgeon','admDate','disDate','readmDate','disposition','onset','organism','notes'].forEach(function(k){ if (d[k]!=null && $(k)) $(k).value = d[k]; });
-  ['sex','asa','category','urgency','woundClass','abx','depth'].forEach(function(n){ var e=document.querySelector('input[name="'+n+'"][value="'+(d[n]||'').replace(/"/g,'\\"')+'"]'); if (e) e.checked=true; });
+  ['sex','asa','category','urgency','woundClass','implant','abx','ssiStatus','foundBy','depth'].forEach(function(n){ var e=document.querySelector('input[name="'+n+'"][value="'+(d[n]||'').replace(/"/g,'\\"')+'"]'); if (e) e.checked=true; });
   ['risks','findings','mgmt'].forEach(function(n){ (d[n]||[]).forEach(function(val){ var e=document.querySelector('input[name="'+n+'"][value="'+val.replace(/"/g,'\\"')+'"]'); if (e) e.checked=true; }); });
   $('stillAdmitted').checked = !!d.stillAdmitted; $('icuSw').checked = d.icu==='Yes'; $('readmitSw').checked = d.readmit==='Yes';
   if (d.stillAdmitted && d.disposition==='Still admitted') $('disposition').value='';
@@ -425,6 +617,7 @@ function clearForm(){
 }
 
 /* ---------- calculations ---------- */
+function detectedWhen(onset,dis,still){ if(!onset) return ''; if(still||!dis) return 'Before discharge'; return onset>dis ? 'After discharge' : 'Before discharge'; }
 function days(a,b){ if(!a||!b) return null; return Math.round((new Date(b)-new Date(a))/86400000); }
 function update(){
   var w=parseFloat(v('weight')), h=parseFloat(v('height'));
@@ -447,8 +640,9 @@ function update(){
 /* ---------- navigation ---------- */
 function show(name){
   current = name;
-  ['setup','home','reports','flow','review','done'].forEach(function(n){ $('s-'+n).classList.toggle('on', n===name); });
+  ['setup','home','reports','flow','review','done','patients','enroll','patient','check','queue','sreview'].forEach(function(n){ $('s-'+n).classList.toggle('on', n===name); });
   if (name==='home' || name==='reports') renderLists();
+  if (name==='patients'){ renderPatients(); pullPatients(); }
   window.scrollTo(0,0);
 }
 var BACK_X = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
@@ -501,9 +695,9 @@ function review(){
   var losTxt = [$('los1').textContent,$('los2').textContent,$('los3').textContent].join(' · ')+' d';
   $('summary').innerHTML =
     sec('1 · Patient',0,[['Study case code',d.code],['Initials · age · sex',d.initials+' · '+d.age+' · '+(d.sex||'').charAt(0)],['BMI · ASA',b.replace(' kg/m²','')+' · '+d.asa],['Risk factors',d.risks]]) +
-    sec('2 · Procedure',1,[['Date',fmt(d.procDate)],['Category',d.category],['Procedure',d.procName],['Urgency',d.urgency],['Wound class',d.woundClass],['Duration',d.duration?d.duration+' min':''],['Prophylaxis',d.abx+(d.agent?' · '+d.agent:'')],['Surgeon',d.surgeon]]) +
+    sec('2 · Procedure',1,[['Date',fmt(d.procDate)],['Category',d.category],['Procedure',d.procName],['Urgency',d.urgency],['Wound class',d.woundClass],['Implant',d.implant],['Duration',d.duration?d.duration+' min':''],['Prophylaxis',d.abx+(d.agent?' · '+d.agent:'')],['Surgeon',d.surgeon]]) +
     sec('3 · Hospital stay',2,[['Admitted',fmt(d.admDate)],['Discharged',d.stillAdmitted?'Still admitted':fmt(d.disDate)],['LOS (pre · post · total)',losTxt],['ICU',d.icu],['Readmitted for SSI',d.readmit+(d.readmDate?' · '+fmt(d.readmDate):'')]]) +
-    sec('4 · Infection',3,[['Onset',fmt(d.onset)],['Depth',(d.depth||'').split(' – ')[0]],['Findings',d.findings],['Organism',d.organism],['Management',d.mgmt]]);
+    sec('4 · Infection',3,[['Status',d.ssiStatus],['How found',d.foundBy],['Onset',fmt(d.onset)],['Detected',d.detected],['Depth',(d.depth||'').split(' – ')[0]],['Findings',d.findings],['Organism',d.organism],['Management',d.mgmt]]);
   $('err').style.display='none';
   step = 4; save(4); show('review');
 }
@@ -594,6 +788,7 @@ function renderLists(){
   $('recentList').innerHTML = list.length ? list.slice(0,3).map(itemHtml).join('') : '<div class="empty">No reports yet. Tap <b>New SSI report</b> to start.</div>';
   $('allList').innerHTML = list.length ? list.map(itemHtml).join('') : '<div class="empty">No reports sent from this phone yet.</div>';
   renderOutbox();
+  renderFollowHome();
 }
 function ago(iso){ var m=Math.round((Date.now()-new Date(iso))/60000); if(m<1) return 'just now'; if(m<60) return m+' min ago'; var hh=Math.round(m/60); if(hh<24) return hh+' h ago'; return Math.round(hh/24)+' d ago'; }
 
@@ -620,14 +815,390 @@ function saveSetup(){
   });
 }
 
+
+/* =====================================================================
+   WOUND FOLLOW-UP MODULE
+   Study: Feasibility and Utilization of a Mobile Application-Assisted
+   Surveillance System for Postoperative Wound Monitoring (NMMC Ortho)
+   Objective 1 utilization  -> enrolled vs. eligible-not-enrolled log
+   Objective 2 compliance   -> scheduled checks done inside their window
+   Objective 3 wound findings -> symptom checklist on every check
+   Objective 4 SSI          -> senior review decision + SSI report
+   ===================================================================== */
+// Set to true AFTER adding apps-script/Followup.gs to the Apps Script backend and redeploying.
+// While false, follow-up records stay on this phone and nothing new is sent to the SSI sheet.
+var FOLLOWUP_SERVER = true;
+var PAT_KEY = 'ssiPatients_v1', SCREEN_KEY = 'ssiScreenLog_v1';
+// Scheduled checks: POD and the window (days) in which the check counts as done on time.
+var VISITS = [
+  {id:'POD2',  pod:2,  lo:1,  hi:3,  label:'POD 2'},
+  {id:'POD14', pod:14, lo:12, hi:16, label:'POD 14'},
+  {id:'POD30', pod:30, lo:28, hi:35, label:'POD 30'},
+  {id:'POD90', pod:90, lo:85, hi:97, label:'POD 90', implantOnly:true}
+];
+var SYMPTOMS = ['Increasing pain at the wound','Redness spreading from the wound','Swelling or warmth','Clear or serous drainage','Pus (purulent drainage)','Wound opening (dehiscence)','Fever > 38 °C','Antibiotics started for the wound','Seen or treated elsewhere for the wound'];
+var NOT_REASONS = ['Refused consent','No working phone and cannot return to clinic','Discharged before enrollment','Unable to consent, no representative available','Other'];
+var curPat = null, curCheck = null;
+
+function pad2(n){ return String(n).padStart(2,'0'); }
+function todayStr(){ var d=new Date(); return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()); }
+function addDays(s,n){ var p=s.split('-'); var d=new Date(+p[0],+p[1]-1,+p[2]+n); return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()); }
+function dayDiff(a,b){ if(!a||!b) return null; var pa=a.split('-'), pb=b.split('-'); return Math.round((Date.UTC(+pb[0],+pb[1]-1,+pb[2])-Date.UTC(+pa[0],+pa[1]-1,+pa[2]))/86400000); }
+function pats(){ return ls(PAT_KEY)||[]; }
+function savePats(a){ ls(PAT_KEY,a); }
+function getPat(code){ return pats().filter(function(p){ return p.code===code; })[0]||null; }
+function putPat(p){ p.updatedAt=new Date().toISOString(); p.synced=false; var a=pats().filter(function(x){ return x.code!==p.code; }); a.unshift(p); savePats(a); syncAll(); }
+function screenLog(){ return ls(SCREEN_KEY)||[]; }
+
+/* ---------- schedule ---------- */
+function schedule(p){
+  var vs = VISITS.filter(function(v){ return !v.implantOnly || p.implant==='Yes'; });
+  var t = todayStr();
+  return vs.map(function(v,i){
+    var from=addDays(p.procDate,v.lo), to=addDays(p.procDate,v.hi);
+    var tries=(p.checks||[]).filter(function(c){ return c.visit===v.id; });
+    var done=tries.filter(function(c){ return c.reached==='Assessed'; });
+    var onTime=done.filter(function(c){ return c.date>=from && c.date<=to; });
+    var st = onTime.length ? 'done' : done.length ? 'late' : t>to ? 'missed' : t>=from ? 'due' : 'upcoming';
+    return {id:v.id, pod:v.pod, label:v.label+(i===vs.length-1?' · final check':''), final:i===vs.length-1, from:from, to:to, status:st, attempts:tries.length-done.length};
+  });
+}
+function closedStatus(p){ return p.status && p.status!=='active'; }
+function autoComplete(p){
+  if (closedStatus(p)) return p;
+  var s=schedule(p), last=s[s.length-1];
+  if (last.status==='done'||last.status==='late'||last.status==='missed') p.status='completed';
+  return p;
+}
+function dueList(){
+  var out=[];
+  pats().forEach(function(p){ if (closedStatus(p)) return; schedule(p).forEach(function(v){ if (v.status==='due') out.push({p:p,v:v}); }); });
+  out.sort(function(a,b){ return a.v.to<b.v.to?-1:1; });
+  return out;
+}
+function pendingReviews(){
+  var out=[];
+  pats().forEach(function(p){ (p.checks||[]).forEach(function(c){
+    if (c.abnormal && (!c.review || c.review.decision==='Suspected SSI')) out.push({p:p,c:c});
+  }); });
+  out.sort(function(a,b){ return a.c.createdAt<b.c.createdAt?-1:1; });
+  return out;
+}
+function stats(){
+  var ps=pats(), sl=screenLog();
+  var enrolled=ps.length, notEn=sl.length;
+  var closedWindows=0, onTime=0;
+  ps.forEach(function(p){ schedule(p).forEach(function(v){
+    if (v.status==='done'){ closedWindows++; onTime++; }
+    else if (v.status==='late'||v.status==='missed'){ if (!(closedStatus(p) && p.status!=='completed')) closedWindows++; }
+  }); });
+  return {enrolled:enrolled, notEn:notEn,
+    util: (enrolled+notEn) ? Math.round(100*enrolled/(enrolled+notEn))+'%' : '—',
+    comp: closedWindows ? Math.round(100*onTime/closedWindows)+'%' : '—'};
+}
+
+/* ---------- navigation bar (shared by all main screens) ---------- */
+var NAV_ICONS = {
+  home:'<path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/>',
+  patients:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.5-5.5 6.5-5.5s5.5 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 010 7M18.5 14.8c1.4.9 2.4 2.6 3 5.2"/>',
+  reports:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>',
+  profile:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>'
+};
+function renderNavs(){
+  var tabs=[['home','Home',"show('home')"],['patients','Patients',"show('patients')"],['reports','SSI reports',"show('reports')"],['profile','Profile','openSetup()']];
+  [].slice.call(document.querySelectorAll('nav.tabs')).forEach(function(n){
+    var on=n.dataset.tab;
+    n.innerHTML='<div class="in">'+tabs.map(function(t){ return '<button type="button"'+(t[0]===on?' class="on"':'')+' onclick="'+t[2]+'"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+NAV_ICONS[t[0]]+'</svg>'+t[1]+'</button>'; }).join('')+'</div>';
+  });
+}
+
+/* ---------- home panel ---------- */
+function renderFollowHome(){
+  var due=dueList(), rev=pendingReviews(), late=rev.filter(function(x){ return (Date.now()-new Date(x.c.createdAt))/3600000>24 && !x.c.review; }).length;
+  $('fDue').textContent=due.length; $('fRev').textContent=rev.length; $('fAct').textContent=pats().filter(function(p){ return !closedStatus(p); }).length;
+  $('fRevCard').style.display = rev.length ? 'flex' : 'none';
+  $('fRevTxt').textContent = rev.length+(rev.length===1?' flagged check':' flagged checks')+' waiting'+(late?' · '+late+' past 24 h':'');
+  $('dueList').innerHTML = due.length ? due.slice(0,6).map(function(x){
+    return '<button type="button" class="item" style="width:100%;background:none;border-left:0;border-right:0;border-bottom:0;text-align:left;cursor:pointer;font:inherit;color:inherit" onclick="openCheck(\''+esc(x.p.code)+'\',\''+x.v.id+'\')"><div class="t"><span class="mono" style="font-size:12px;color:var(--muted)">'+esc(x.p.code)+' · '+esc(x.p.contact||'')+'</span><span style="font-size:15px;font-weight:600">'+esc(x.v.label)+'</span><span style="font-size:13px;color:var(--muted)">Window until '+fmt(x.v.to)+(x.v.attempts?' · '+x.v.attempts+' unanswered':'')+'</span></div><span class="pillst st-wait">Due</span></button>';
+  }).join('') : '<div class="empty">No wound checks due today.</div>';
+}
+
+/* ---------- patients list ---------- */
+function renderPatients(){
+  var f=radio('patFilter')||'active', s=stats();
+  $('kEnr').textContent=s.enrolled; $('kNot').textContent=s.notEn; $('kUtil').textContent=s.util; $('kComp').textContent=s.comp;
+  var q=(($('patSearch')||{}).value||'').trim().toUpperCase();
+  var list=pats().filter(function(p){
+    if (q) return [p.code,p.initials,p.procName].join(' ').toUpperCase().indexOf(q)>=0;
+    return f==='all' || (f==='active' ? !closedStatus(p) : closedStatus(p)); });
+  var last=ls(SYNC_KEY);
+  $('syncStamp').textContent = !FOLLOWUP_SERVER ? 'Study sheet not connected yet: showing this phone only.' : last ? 'Updated from the study sheet '+ago(last)+'. Tap refresh for the latest.' : 'Not yet updated from the study sheet.';
+  $('patList').innerHTML = list.length ? list.map(function(p){
+    var sc=schedule(p), next=sc.filter(function(v){ return v.status==='due'||v.status==='upcoming'; })[0];
+    var flag=(p.checks||[]).some(function(c){ return c.abnormal && (!c.review||c.review.decision!=='No SSI'); });
+    var pill = flag ? '<span class="pillst st-wait">Flagged</span>' : closedStatus(p) ? '<span class="pillst st-draft">'+esc(STATUS_LBL[p.status])+'</span>' : '<span class="pillst st-sent">Active</span>';
+    return '<button type="button" class="item" style="width:100%;background:none;border-left:0;border-right:0;border-bottom:0;text-align:left;cursor:pointer;font:inherit;color:inherit" onclick="openPatient(\''+esc(p.code)+'\')"><div class="t"><span class="mono" style="font-size:12px;color:var(--muted)">'+esc(p.code)+' · '+esc(p.initials)+'</span><span style="font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(p.procName)+'</span><span style="font-size:13px;color:var(--muted)">POD '+dayDiff(p.procDate,todayStr())+(next?' · next: '+esc(next.label.split(' ·')[0])+' from '+fmt(next.from):'')+'</span></div>'+pill+'</button>';
+  }).join('') : '<div class="empty">No patients here yet. Tap <b>+ Enroll</b> after consent is signed.</div>';
+  renderSyncBanner();
+}
+var STATUS_LBL={active:'Active',completed:'Completed',withdrawn:'Withdrew',lost:'Lost to follow-up',died:'Died'};
+
+/* ---------- enroll / not enrolled ---------- */
+function openEnroll(){
+  var s=settings(); if (!s || !s.code){ openSetup(true); return; }
+  [].slice.call(document.querySelectorAll('#enrollForm input, #enrollForm select')).forEach(function(e){
+    if (e.type==='radio'||e.type==='checkbox') e.checked=false; else if (e.tagName==='SELECT') e.selectedIndex=0; else e.value='';
+  });
+  document.querySelector('input[name="e_mode"][value="enroll"]').checked=true;
+  $('e_err').style.display='none'; enrollMode(); show('enroll');
+}
+function enrollMode(){
+  var not = radio('e_mode')==='not';
+  $('e_enrollPart').style.display = not?'none':'flex'; $('e_notPart').style.display = not?'flex':'none';
+  var age=parseInt(v('e_age'),10); $('e_assentRow').style.display = (age>=7 && age<=17) ? 'flex' : 'none';
+}
+function saveEnroll(){
+  var err=$('e_err'); err.style.display='none';
+  function fail(m){ err.textContent=m; err.style.display='block'; window.scrollTo(0,document.body.scrollHeight); }
+  var base={ procDate:v('e_procDate'), category:$('e_category').value };
+  if (!base.procDate || !base.category) return fail('Please enter the procedure date and category.');
+  var who=(settings()||{}).resident||'';
+  if (radio('e_mode')==='not'){
+    var reason=radio('e_reason'); if (!reason) return fail('Please choose the reason the patient was not enrolled.');
+    var a=screenLog(); a.unshift({id:newId(), procDate:base.procDate, category:base.category, reason:reason, notes:v('e_notes'), resident:who, createdAt:new Date().toISOString(), synced:false});
+    ls(SCREEN_KEY,a); syncAll(); show('patients'); return;
+  }
+  var p={ code:v('e_code').toUpperCase(), initials:v('e_initials').toUpperCase(), age:v('e_age'), sex:radio('e_sex'), procDate:base.procDate, category:base.category,
+    procName:v('e_procName'), implant:radio('e_implant'), openFracture:radio('e_open'), duration:v('e_duration'),
+    diabetes:$('e_dm').checked?'Yes':'No', smoker:$('e_smoke').checked?'Yes':'No', disDate:v('e_disDate'), contact:radio('e_contact'),
+    consent:$('e_consent').checked, assent:$('e_assent').checked, enrolledBy:who, enrolledAt:new Date().toISOString(), status:'active', checks:[] };
+  var miss=[]; ['code','initials','age','sex','procName','implant','openFracture','contact'].forEach(function(k){ if(!p[k]) miss.push(k); });
+  if (miss.length) return fail('Please complete all required fields.');
+  if (!p.consent) return fail('Enroll only after written informed consent is signed.');
+  var age=parseInt(p.age,10); if (age>=7 && age<=17 && !p.assent) return fail('Children aged 7–17 also need to give assent.');
+  if (getPat(p.code)) return fail('Study case code '+p.code+' is already enrolled. Open it from Patients instead.');
+  if (FOLLOWUP_SERVER && navigator.onLine){
+    err.textContent='Checking the study sheet…'; err.style.display='block';
+    pullPatients().then(function(){ err.style.display='none';
+      if (getPat(p.code)) return fail('Study case code '+p.code+' was already enrolled by another resident. Open it from Patients.');
+      finishEnroll(p); });
+    return;
+  }
+  finishEnroll(p);
+}
+function finishEnroll(p){
+  if (dayDiff(p.procDate,todayStr())>3) { if (!confirm('The procedure was more than 3 days ago, so the POD 2 check may already be missed. Enroll anyway?')) return; }
+  putPat(p); openPatient(p.code);
+}
+
+/* ---------- patient detail ---------- */
+function openPatient(code){
+  var p=getPat(code); if(!p){ show('patients'); return; }
+  curPat=code;
+  $('pdTitle').textContent=p.procName; $('pdSub').textContent=p.code+' · '+p.initials+' · '+p.age+' y · '+(p.sex||'').charAt(0);
+  var podNow=dayDiff(p.procDate,todayStr());
+  var lbl={done:['Done','st-sent'],late:['Done late','st-wait'],missed:['Missed','st-draft'],due:['Due now','st-wait'],upcoming:['Upcoming','st-draft']};
+  var rows=schedule(p).map(function(vv){
+    var L=lbl[vv.status];
+    var act = (vv.status==='due'||vv.status==='missed'||vv.status==='upcoming') && !closedStatus(p) ? '<button type="button" class="linkbtn" style="width:auto;min-height:32px;font-size:14px" onclick="openCheck(\''+esc(p.code)+'\',\''+vv.id+'\')">Record</button>' : '';
+    return '<div class="item"><div class="t"><span style="font-size:15px;font-weight:600">'+esc(vv.label)+'</span><span style="font-size:13px;color:var(--muted)">'+fmt(vv.from)+' – '+fmt(vv.to)+(vv.attempts?' · '+vv.attempts+' unanswered':'')+'</span></div>'+act+'<span class="pillst '+L[1]+'">'+L[0]+'</span></div>';
+  }).join('');
+  var checks=(p.checks||[]).slice().sort(function(a,b){ return a.date<b.date?1:-1; }).map(function(c){
+    var r=c.review?c.review.decision:(c.abnormal?'Awaiting senior review':'');
+    return '<div class="item"><div class="t"><span style="font-size:14px;font-weight:600">'+fmt(c.date)+' · POD '+c.pod+' · '+esc(c.visitLabel)+'</span><span style="font-size:13px;color:var(--muted)">'+esc(c.by||'—')+' · '+esc(c.mode)+' · '+(c.reached==='Assessed'?(c.findings.length?esc(c.findings.join(', ')):'No wound problem'):'Could not reach')+'</span>'+(c.review?'<span style="font-size:12px;color:var(--muted)">Reviewed by '+esc(c.review.by)+(c.review.hoursToFirstReview!=null?' · '+c.review.hoursToFirstReview+' h after flag':'')+'</span>':'')+(r?'<span style="font-size:13px;font-weight:700;color:'+(c.review&&c.review.decision==='No SSI'?'var(--teal-d)':'var(--warn)')+'">'+esc(r)+'</span>':'')+'</div></div>';
+  }).join('');
+  $('pdBody').innerHTML =
+    '<div class="card sum"><div class="hd"><span class="cap">Patient</span></div><dl>'+
+    '<dt>Procedure date</dt><dd>'+fmt(p.procDate)+' · POD '+podNow+'</dd><dt>Category</dt><dd>'+esc(p.category)+'</dd><dt>Implant</dt><dd>'+esc(p.implant)+'</dd><dt>Open fracture</dt><dd>'+esc(p.openFracture)+'</dd>'+
+    '<dt>Enrolled by</dt><dd>'+esc(p.enrolledBy||'—')+'</dd><dt>Discharged</dt><dd>'+(p.disDate?fmt(p.disDate):'Still admitted')+'</dd><dt>Follow-up by</dt><dd>'+esc(p.contact)+'</dd></dl>'+
+    (p.disDate?'':'<button type="button" class="linkbtn" style="min-height:36px;font-size:14px" onclick="setDischarge()">Record discharge date</button>')+'</div>'+
+    '<section style="display:flex;flex-direction:column;gap:10px"><span class="cap">Scheduled checks</span><div class="card">'+rows+'</div></section>'+
+    (checks?'<section style="display:flex;flex-direction:column;gap:10px"><span class="cap">Checks recorded</span><div class="card">'+checks+'</div></section>':'');
+  $('pdStatus').value=p.status||'active';
+  show('patient');
+}
+function setPatientStatus(st){ var p=getPat(curPat); p.status=st; p.statusAt=new Date().toISOString(); putPat(p); openPatient(curPat); }
+function setDischarge(){
+  var d=prompt('Discharge date (YYYY-MM-DD)', todayStr()); if(!d) return;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d)){ alert('Use the format YYYY-MM-DD.'); return; }
+  var p=getPat(curPat); p.disDate=d; putPat(p); openPatient(curPat);
+}
+
+/* ---------- wound check ---------- */
+function openCheck(code,visitId){
+  var p=getPat(code); if(!p) return; curPat=code;
+  var sc=schedule(p);
+  $('c_visit').innerHTML = sc.map(function(vv){ return '<option value="'+vv.id+'">'+esc(vv.label)+'</option>'; }).join('')+'<option value="UNSCHED">Unscheduled check</option>';
+  if (!visitId){ var d=sc.filter(function(vv){ return vv.status==='due'; })[0]; visitId = d ? d.id : 'UNSCHED'; }
+  $('c_visit').value=visitId; $('c_date').value=todayStr();
+  [].slice.call(document.querySelectorAll('#checkForm input[type=radio], #checkForm input[type=checkbox]')).forEach(function(e){ e.checked=false; });
+  $('c_notes').value=''; $('c_err').style.display='none'; $('c_flag').innerHTML='';
+  var def = p.disDate && $('c_date').value>p.disDate ? (p.contact==='Text'?'Text':p.contact==='Clinic visit'?'Clinic':'Phone call') : 'Ward';
+  var m=document.querySelector('input[name="c_mode"][value="'+def+'"]'); if(m) m.checked=true;
+  $('cSub').textContent=p.code+' · '+p.initials;
+  checkUpdate(); show('check');
+}
+function checkUpdate(){
+  var p=getPat(curPat); if(!p) return;
+  var pod=dayDiff(p.procDate,v('c_date')), vid=$('c_visit').value;
+  var vs=schedule(p).filter(function(x){ return x.id===vid; })[0];
+  var inWin = vs ? (v('c_date')>=vs.from && v('c_date')<=vs.to) : true;
+  $('c_pod').innerHTML = pod===null ? '' : '<div class="chip '+(inWin?'ok':'bad')+'" style="margin-top:-6px"><b>POD '+pod+'.</b>&nbsp;'+(vs?(inWin?'Inside the '+esc(vs.label.split(' ·')[0])+' window.':'Outside the window ('+fmt(vs.from)+' – '+fmt(vs.to)+'); it will count as late.'):'Unscheduled check.')+'</div>';
+  $('c_assessPart').style.display = radio('c_reached')==='Could not reach' ? 'none' : 'flex';
+  $('c_chartRow').style.display = vs && vs.final ? 'flex' : 'none';
+  var f=checks('c_sym'); if (f.length) $('c_none').checked=false;
+  $('c_flag').innerHTML = f.length && radio('c_reached')!=='Could not reach' ? '<div class="chip bad"><b>Wound abnormality.</b>&nbsp;Saving sends this check to the senior resident for review within 24 hours.</div>' : '';
+}
+function checkNone(){ if ($('c_none').checked) [].slice.call(document.querySelectorAll('input[name="c_sym"]')).forEach(function(e){ e.checked=false; }); checkUpdate(); }
+function saveCheck(){
+  var err=$('c_err'); err.style.display='none';
+  function fail(m){ err.textContent=m; err.style.display='block'; }
+  var p=getPat(curPat), reached=radio('c_reached'), mode=radio('c_mode'), date=v('c_date');
+  if (!date || !mode || !reached) return fail('Please complete the date, how, and result.');
+  if (date<p.procDate) return fail('The check date is before the procedure date.');
+  var f=checks('c_sym');
+  if (reached==='Assessed' && !f.length && !$('c_none').checked) return fail('Tick the findings, or tick "No wound problem found".');
+  var vid=$('c_visit').value, vs=schedule(p).filter(function(x){ return x.id===vid; })[0];
+  if (vs && vs.final && reached==='Assessed' && !$('c_chart').checked && !confirm('This is the final check. Save without the chart and log review?')) return;
+  var c={ id:newId(), visit:vid, visitLabel:vs?vs.label.split(' ·')[0]:'Unscheduled', date:date, pod:dayDiff(p.procDate,date),
+    afterDischarge: !!(p.disDate && date>p.disDate), mode:mode, reached:reached,
+    findings: reached==='Assessed'?f:[], abnormal: reached==='Assessed' && f.length>0,
+    photo: $('c_photo').checked, chartReviewed: $('c_chart').checked, notes:v('c_notes'),
+    inWindow: vs ? (date>=vs.from && date<=vs.to) : null, by:(settings()||{}).resident||'', createdAt:new Date().toISOString() };
+  p.checks=(p.checks||[]).concat([c]); autoComplete(p); putPat(p);
+  if (c.abnormal){ finishFollow('Check saved · flagged','The senior resident will be alerted to review case <b>'+esc(p.code)+'</b> within 24 hours.'); }
+  else openPatient(p.code);
+}
+
+/* ---------- senior review ---------- */
+function openQueue(){
+  var q=pendingReviews();
+  $('queueList').innerHTML = q.length ? q.map(function(x){
+    var h=Math.round((Date.now()-new Date(x.c.createdAt))/3600000);
+    var st=x.c.review?'<span class="pillst st-wait">Suspected</span>':'<span class="pillst '+(h>24?'st-wait':'st-draft')+'">'+h+' h</span>';
+    return '<button type="button" class="item" style="width:100%;background:none;border-left:0;border-right:0;border-bottom:0;text-align:left;cursor:pointer;font:inherit;color:inherit" onclick="openReview(\''+esc(x.p.code)+'\',\''+x.c.id+'\')"><div class="t"><span class="mono" style="font-size:12px;color:var(--muted)">'+esc(x.p.code)+' · POD '+x.c.pod+' · '+esc(x.c.mode)+'</span><span style="font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(x.c.findings.join(', '))+'</span><span style="font-size:13px;color:var(--muted)">'+esc(x.p.procName)+'</span></div>'+st+'</button>';
+  }).join('') : '<div class="empty">Nothing to review.</div>';
+  show('queue');
+}
+function openReview(code,cid){
+  var p=getPat(code); curPat=code; curCheck=cid;
+  var c=(p.checks||[]).filter(function(x){ return x.id===cid; })[0];
+  $('rSub').textContent=p.code+' · '+p.initials+' · POD '+c.pod;
+  $('rBody').innerHTML='<div class="card sum"><div class="hd"><span class="cap">Flagged check</span></div><dl>'+
+    '<dt>Procedure</dt><dd>'+esc(p.procName)+'</dd><dt>Check</dt><dd>'+fmt(c.date)+' · '+esc(c.visitLabel)+' · '+esc(c.mode)+'</dd>'+
+    '<dt>Findings</dt><dd>'+esc(c.findings.join(', '))+'</dd><dt>Photo</dt><dd>'+(c.photo?'Received':'None')+'</dd>'+(c.notes?'<dt>Notes</dt><dd>'+esc(c.notes)+'</dd>':'')+
+    '<dt>By</dt><dd>'+esc(c.by)+'</dd>'+(c.review?'<dt>First review</dt><dd>'+esc(c.review.decision)+' · '+esc(c.review.by)+'</dd>':'')+'</dl></div>';
+  [].slice.call(document.querySelectorAll('input[name="r_dec"]')).forEach(function(e){ e.checked=false; });
+  $('r_notes').value=''; $('r_err').style.display='none';
+  show('sreview');
+}
+function saveReview(){
+  var dec=radio('r_dec'); if(!dec){ $('r_err').textContent='Choose a decision.'; $('r_err').style.display='block'; return; }
+  var p=getPat(curPat), c=p.checks.filter(function(x){ return x.id===curCheck; })[0], now=new Date().toISOString();
+  var first=c.review ? c.review.firstAt : now;
+  c.review={ decision:dec, by:(settings()||{}).resident||'', at:now, firstAt:first,
+    hoursToFirstReview: Math.round(10*(new Date(first)-new Date(c.createdAt))/3600000)/10,
+    notes:v('r_notes'), history:((c.review&&c.review.history)||[]).concat([{decision:dec,at:now}]) };
+  putPat(p);
+  if (dec==='Confirmed SSI'){ startSSIFor(p.code,c.id); return; }
+  openQueue();
+}
+
+/* ---------- link to the SSI report ---------- */
+function startSSIFor(code,cid){
+  var p=getPat(code); if(!p) return;
+  var c=cid ? p.checks.filter(function(x){ return x.id===cid; })[0] : null;
+  startNew();
+  if (!$('code')) return;
+  $('code').value=p.code; $('initials').value=p.initials; $('age').value=p.age;
+  [['sex',p.sex],['category',p.category],['implant',p.implant],['ssiStatus',c?'Confirmed':''],['foundBy',c?'App follow-up':'']].forEach(function(x){
+    var e=document.querySelector('input[name="'+x[0]+'"][value="'+x[1]+'"]'); if(e) e.checked=true; });
+  $('procDate').value=p.procDate; $('procName').value=p.procName; $('duration').value=p.duration||'';
+  if (p.disDate) $('disDate').value=p.disDate;
+  if (c) $('onset').value=c.date;
+  if (p.diabetes==='Yes'){ var r=document.querySelector('input[name="risks"][value="Diabetes mellitus"]'); if(r) r.checked=true; }
+  if (p.smoker==='Yes'){ var s=document.querySelector('input[name="risks"][value="Current smoker"]'); if(s) s.checked=true; }
+  update(); save();
+}
+
+/* ---------- sync with the study sheet ---------- */
+var syncing=false, syncProblem='';
+function syncAll(){
+  if (!FOLLOWUP_SERVER || syncing || !navigator.onLine || !(settings()||{}).code) { renderSyncBanner(); return; }
+  var p=pats().filter(function(x){ return !x.synced; })[0];
+  var s=p?null:screenLog().filter(function(x){ return !x.synced; })[0];
+  if (!p && !s){ syncProblem=''; renderSyncBanner(); return; }
+  syncing=true;
+  var body = p ? {type:'followupPatient', studyCaseCode:p.code, patient:p, reportId:newId()} : {type:'screeningLog', entry:s, reportId:newId()};
+  send(body).then(function(){
+    if (p){ var a=pats(); a.forEach(function(x){ if (x.code===p.code && x.updatedAt===p.updatedAt) x.synced=true; }); savePats(a); }
+    else { var b=screenLog(); b.forEach(function(x){ if (x.id===s.id) x.synced=true; }); ls(SCREEN_KEY,b); }
+    syncing=false; syncProblem=''; syncAll();
+  }).catch(function(e){ syncing=false; syncProblem = e && e.fatal ? e.message : ''; renderSyncBanner(); });
+}
+function unsyncedCount(){ return pats().filter(function(x){ return !x.synced; }).length + screenLog().filter(function(x){ return !x.synced; }).length; }
+function renderSyncBanner(){
+  var n=unsyncedCount(), b=$('syncBanner'); if(!b) return;
+  if (!n){ b.style.display='none'; return; }
+  b.style.display='block';
+  b.innerHTML = n+(n===1?' follow-up record is':' follow-up records are')+' saved on this phone only'+(!FOLLOWUP_SERVER?' (study server not set up for follow-up yet).':(syncProblem?' — '+esc(syncProblem):' (no signal)')+'.<button type="button" onclick="syncAll()">Sync now</button>');
+}
+// Pull patients enrolled on other phones so every resident sees the same due list.
+var SYNC_KEY='ssiLastPull_v1';
+function refreshNow(){
+  if (!FOLLOWUP_SERVER){ alert('The study sheet is not connected yet (FOLLOWUP_SERVER = false).'); return; }
+  if (!navigator.onLine){ alert('No signal. Showing what is saved on this phone.'); return; }
+  $('syncStamp').textContent='Updating from the study sheet…';
+  syncAll();
+  pullPatients().then(function(ok){ if(!ok) $('syncStamp').textContent='Could not reach the study sheet. Try again.'; });
+}
+function pullPatients(){
+  if (!FOLLOWUP_SERVER || !navigator.onLine || !(settings()||{}).code) return Promise.resolve(false);
+  return send({type:'listFollowupPatients', reportId:newId()}).then(function(r){
+    if (!r || !Array.isArray(r.patients)) return false;
+    ls(SYNC_KEY,new Date().toISOString());
+    if (Array.isArray(r.screening)){ var sl=screenLog(), seen={}; sl.forEach(function(x){ seen[x.id]=1; });
+      r.screening.forEach(function(x){ if (x && x.id && !seen[x.id]){ x.synced=true; sl.push(x); } }); ls(SCREEN_KEY,sl); }
+    var local=pats(), byCode={}; local.forEach(function(p){ byCode[p.code]=p; });
+    r.patients.forEach(function(sp){
+      var lp=byCode[sp.code];
+      if (!lp){ sp.synced=true; local.push(sp); return; }
+      var ids={}, merged=[]; (lp.checks||[]).concat(sp.checks||[]).forEach(function(c){
+        if (!ids[c.id]){ ids[c.id]=c; merged.push(c); }
+        else if (c.review && (!ids[c.id].review || c.review.at>ids[c.id].review.at)){ merged[merged.indexOf(ids[c.id])]=c; ids[c.id]=c; }
+      });
+      var newer = (sp.updatedAt||'')>(lp.updatedAt||'') ? sp : lp;
+      var out=JSON.parse(JSON.stringify(newer)); out.checks=merged;
+      out.synced = merged.length===(sp.checks||[]).length && newer===sp;
+      local[local.indexOf(lp)]=out;
+    });
+    savePats(local); if (current==='home') renderLists(); if (current==='patients') renderPatients();
+    if (current==='patient' && curPat) openPatient(curPat);
+    syncAll(); return true;
+  }).catch(function(){ return false; });
+}
+
+/* ---------- build option lists ---------- */
+function buildFollowup(){
+  $('e_category').innerHTML='<option value="">—</option>'+CATS.map(function(c){ return '<option value="'+esc(c[0])+'">'+esc(c[0])+' · '+esc(c[1])+'</option>'; }).join('');
+  $('e_reasonBox').innerHTML=NOT_REASONS.map(function(r){ return '<label class="rowo"><input type="radio" name="e_reason" value="'+esc(r)+'"><span class="nm" style="font-weight:600">'+esc(r)+'</span></label>'; }).join('');
+  $('c_symBox').innerHTML=SYMPTOMS.map(function(r){ return '<label class="chk"><input type="checkbox" name="c_sym" value="'+esc(r)+'" onchange="checkUpdate()">'+esc(r)+'</label>'; }).join('');
+  renderNavs();
+}
+
+function finishFollow(title,msg){ $('doneTitle').textContent=title; $('doneMsg').innerHTML=msg; show('done'); }
+
 /* ---------- start ---------- */
 build();
+buildFollowup();
 $('form').addEventListener('input', function(){ if(!startedAt) startedAt=new Date().toISOString(); update(); save(); });
 $('form').addEventListener('change', function(){ if(!startedAt) startedAt=new Date().toISOString(); update(); save(); });
 window.addEventListener('online', flush);
-setInterval(flush, 60000);
+setInterval(function(){ flush(); syncAll(); }, 60000);
+window.addEventListener('online', function(){ syncAll(); pullPatients(); });
+setInterval(pullPatients, 300000);
 if ((settings()||{}).code) show('home'); else openSetup(true);
-flush();
+flush(); syncAll(); pullPatients();
 if ('serviceWorker' in navigator){ window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js'); }); }
 </script>
 </body>
