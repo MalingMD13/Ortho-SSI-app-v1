@@ -1167,9 +1167,9 @@ function pullPatients(){
         if (!ids[c.id]){ ids[c.id]=c; merged.push(c); }
         else if (c.review && (!ids[c.id].review || c.review.at>ids[c.id].review.at)){ merged[merged.indexOf(ids[c.id])]=c; ids[c.id]=c; }
       });
-      var newer = (sp.updatedAt||'')>(lp.updatedAt||'') ? sp : lp;
-      var out=JSON.parse(JSON.stringify(newer)); out.checks=merged;
-      out.synced = merged.length===(sp.checks||[]).length && newer===sp;
+      var serverCurrent = (sp.updatedAt||'') >= (lp.updatedAt||'');
+      var out=JSON.parse(JSON.stringify(serverCurrent ? sp : lp)); out.checks=merged;
+      out.synced = serverCurrent && merged.length===(sp.checks||[]).length;
       local[local.indexOf(lp)]=out;
     });
     savePats(local); if (current==='home') renderLists(); if (current==='patients') renderPatients();
