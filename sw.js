@@ -1,5 +1,5 @@
 /* SSI Report service worker: keeps the app usable on the ward without signal. */
-const CACHE = 'ssi-report-v2';
+const CACHE = 'ssi-report-v3';
 const CORE = ['./', './index.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png'];
 
